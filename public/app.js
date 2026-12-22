@@ -1,4 +1,4 @@
-// Kyrone front-end. Waitlist posts to /api/waitlist (server.mjs); swap for the engine later.
+// Verisa front-end. Waitlist posts to /api/waitlist (server.mjs); swap for the engine later.
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;

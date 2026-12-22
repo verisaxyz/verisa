@@ -1,14 +1,14 @@
 /* social links + CA pill in the nav, buyback & burn tracker */
 .nav-social{display:flex;align-items:center;gap:8px}
 .nav-social .soc{display:grid;place-items:center;width:34px;height:34px;border-radius:999px;color:inherit;opacity:.75;transition:opacity .2s,background .2s}
-.nav-social .soc:hover{opacity:1;background:rgba(58,48,40,.08)}
+.nav-social .soc:hover{opacity:1;background:rgba(227,236,231,.08)}
 .nav-social .soc svg{width:16px;height:16px;fill:currentColor}
-.ca-pill{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(58,48,40,.22);font-size:12px;background:transparent;color:inherit;white-space:nowrap;position:relative}
+.ca-pill{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(227,236,231,.22);font-size:12px;background:transparent;color:inherit;white-space:nowrap;position:relative}
 .ca-pill .mono{font-size:11px;letter-spacing:.04em}
 .ca-pill.soon{opacity:.7}
 .ca-pill.soon .mono:first-child,.ca-pill.live .mono:first-child{font-weight:600}
 .ca-pill.live{cursor:pointer;transition:background .2s}
-.ca-pill.live:hover{background:rgba(58,48,40,.08)}
+.ca-pill.live:hover{background:rgba(227,236,231,.08)}
 .ca-pill .ca-copied{display:none}
 .ca-pill.done .mono:not(.ca-copied){visibility:hidden}
 .ca-pill.done .ca-copied{display:block;position:absolute;inset:0;display:grid;place-items:center}
@@ -20,12 +20,12 @@
 .bb-inner{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1.2fr;gap:28px 48px;align-items:start}
 .bb-head h2{margin-top:10px}
 .bb-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.bb-stats>div{border-top:1px solid rgba(244,236,222,.2);padding-top:12px}
+.bb-stats>div{border-top:1px solid rgba(226,234,229,.2);padding-top:12px}
 .bb-stats .mono{opacity:.65}
 .bb-num{font-size:clamp(28px,3vw,40px);margin-top:4px}
-.bb-list{grid-column:1/-1;list-style:none;margin:0;padding:0;border-top:1px solid rgba(244,236,222,.15)}
-.bb-list li{display:grid;grid-template-columns:90px 1fr auto auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(244,236,222,.1)}
-.bb-kind{padding:3px 8px;border-radius:999px;border:1px solid rgba(244,236,222,.25);text-align:center}
+.bb-list{grid-column:1/-1;list-style:none;margin:0;padding:0;border-top:1px solid rgba(226,234,229,.15)}
+.bb-list li{display:grid;grid-template-columns:90px 1fr auto auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(226,234,229,.1)}
+.bb-kind{padding:3px 8px;border-radius:999px;border:1px solid rgba(226,234,229,.25);text-align:center}
 .bb-kind.burn{border-color:rgba(230,150,80,.6);color:#f0b27a}
 .bb-list a,.bb-foot a{color:inherit;opacity:.8}
 .bb-when{opacity:.6}

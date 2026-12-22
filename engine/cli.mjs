@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Kyrone engine CLI.
+// Verisa engine CLI.
 //   npm run engine -- targets            list endpoints that would be tested (public data, no key)
 //   npm run engine -- probes <seed>      print a probe set + hash (deterministic)
 //   npm run engine -- open [days]        open an epoch (on-chain if contracts are deployed)

@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Result — Kyrone</title>
-<meta property="og:title" content="Result — Kyrone">
-<meta name="twitter:title" content="Result — Kyrone">
+<title>Result — Verisa</title>
+<meta property="og:title" content="Result — Verisa">
+<meta name="twitter:title" content="Result — Verisa">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Kyrone">
-<meta property="og:image" content="https://kyrone.org/img/og.jpg">
+<meta property="og:site_name" content="Verisa">
+<meta property="og:image" content="https://verisa.xyz/img/og.jpg">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
-<meta property="og:image:alt" content="Kyrone: the touchstone for AI models">
+<meta property="og:image:alt" content="Verisa: the touchstone for AI models">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://kyrone.org/img/og.jpg">
+<meta name="twitter:image" content="https://verisa.xyz/img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -21,12 +21,13 @@
 <link rel="stylesheet" href="/visual.css">
 <link rel="stylesheet" href="/providers.css">
 <link rel="stylesheet" href="/pages.css">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-verisa-32.png" type="image/png" sizes="32x32">
 <link rel="stylesheet" href="/token.css">
+<link rel="stylesheet" href="/dark.css">
 </head>
 <body class="page">
 <header class="nav solid">
-  <a class="brand" href="/"><img src="/img/logo-dark.png" alt=""><span>Kyrone</span></a>
+  <a class="brand" href="/"><img src="/img/logo-verisa.png" alt=""><span>Verisa</span></a>
   <nav class="nav-links"><a href="/#status">Status</a><a href="/providers.html">For providers</a></nav>
   <div class="nav-right"><div class="nav-social js-social"></div><a class="btn btn-dark" href="/#status">All results</a></div>
 </header>
@@ -72,7 +73,7 @@ const r = await fetch(`/api/result?${q}`);
 if (!r.ok) { $('.js-title').textContent = 'Result not found'; throw 0; }
 const j = await r.json(), x = j.result;
 const label = x.label || x.model;
-document.title = `${label} @ ${x.provider} — Kyrone`;
+document.title = `${label} @ ${x.provider} — Verisa`;
 $('.js-crumb').textContent = `Epoch ${j.epoch} · result`;
 $('.js-title').innerHTML = `${esc(label)}<br><em>via ${esc(x.provider)}</em>`;
 $('.js-sub').textContent = `endpoint ${x.tag} · declared quantization ${x.quantization || 'unknown'}${x.registered ? ' · staked' : ' · unstaked (independent check)'}`;

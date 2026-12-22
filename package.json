@@ -1,5 +1,5 @@
 {
-  "name": "kyrone",
+  "name": "verisa",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,5 +15,5 @@
   },
   "description": "The touchstone for AI models: checks that the model behind an AI API is the one you pay for.",
   "license": "MIT",
-  "homepage": "https://kyrone.org"
+  "homepage": "https://verisa.xyz"
 }

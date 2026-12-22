@@ -1,4 +1,4 @@
-// Kyrone engine configuration. Secrets come only from environment variables
+// Verisa engine configuration. Secrets come only from environment variables
 // (loaded from kyron/.env by loadEnv). Nothing here holds a key.
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';

@@ -1,10 +1,10 @@
-# Kyrone
+# Verisa
 
-**The touchstone for AI models.** Kyrone checks whether the model behind a third-party AI API is the one you pay for.
+**The touchstone for AI models.** Verisa checks whether the model behind a third-party AI API is the one you pay for.
 
 The same prompts go to a provider's endpoint and to the model maker's own API. The answers are compared statistically, and the verdicts are posted on Robinhood Chain (chain id 4663).
 
-Live: **https://kyrone.org** · X [@kyroneagent](https://x.com/kyroneagent) · status board, raw data, on-chain links · machine-readable summary at [`/llms.txt`](https://kyrone.org/llms.txt)
+Live: **https://verisa.xyz** · status board, raw data, on-chain links · machine-readable summary at [`/llms.txt`](https://verisa.xyz/llms.txt)
 
 ## How a verdict is made
 
@@ -19,13 +19,9 @@ Live: **https://kyrone.org** · X [@kyroneagent](https://x.com/kyroneagent) · s
 
 ## Contracts (Robinhood Chain, 4663)
 
-| Contract | Address |
-|---|---|
-| ProviderRegistry | `0x265c57dD0D84b7EC0E8624078961161814738489` |
-| EpochBook | `0x8C8cA6B16A59FA95c43583Db32409f393336CDA2` |
-| Verdicts | `0x90A46124B00B7fB1B2b4F39C2ceB04B6A41a4c8f` |
+Not deployed yet. Addresses will be listed here after the Verisa contracts are deployed.
 
-Providers stake USDG to be listed; a confirmed mismatch is slashed and shared with the hunters whose probes found it. Source in [`chain/contracts`](chain/contracts), addresses in [`chain/deploy-4663.json`](chain/deploy-4663.json).
+Providers stake USDG to be listed; a confirmed mismatch is slashed and shared with the hunters whose probes found it. Source in [`chain/contracts`](chain/contracts), addresses in `chain/deploy-4663.json` once deployed.
 
 ## Layout
 
@@ -64,7 +60,7 @@ Operator commands: `npm run engine -- targets | open [days] | house [n] | close 
 - The aggregator computes verdicts off-chain and posts them; the raw data is public so anyone can recompute.
 - An arbiter resolves disputes. The owner can rotate roles.
 - The contracts are not audited.
-- Kyrone is a test for AI models. It is not an investment and makes no promise of returns.
+- Verisa is a test for AI models. It is not an investment and makes no promise of returns.
 
 ## License
 

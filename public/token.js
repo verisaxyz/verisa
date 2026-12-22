@@ -8,8 +8,8 @@ const fmt = n => { n = Number(n); return n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' :
 
 function social(t) {
   const out = [];
-  if (t.links.x) out.push(`<a class="soc" href="${esc(t.links.x)}" target="_blank" rel="noopener" aria-label="Kyrone on X">${X_ICON}</a>`);
-  if (t.links.github) out.push(`<a class="soc" href="${esc(t.links.github)}" target="_blank" rel="noopener" aria-label="Kyrone on GitHub">${GH_ICON}</a>`);
+  if (t.links.x) out.push(`<a class="soc" href="${esc(t.links.x)}" target="_blank" rel="noopener" aria-label="Verisa on X">${X_ICON}</a>`);
+  if (t.links.github) out.push(`<a class="soc" href="${esc(t.links.github)}" target="_blank" rel="noopener" aria-label="Verisa on GitHub">${GH_ICON}</a>`);
   out.push(t.live
     ? `<button class="ca-pill live" type="button" data-ca="${esc(t.ca)}" title="Copy the contract address"><span class="mono">${t.symbol ? '$' + esc(t.symbol) : 'CA'}</span><span class="mono">${short(t.ca)}</span><span class="ca-copied mono">copied</span></button>`
     : `<span class="ca-pill soon" title="The contract address appears here at launch"><span class="mono">CA</span><span class="mono">coming soon</span></span>`);

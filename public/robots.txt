@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /studio.html
-Sitemap: https://kyrone.org/sitemap.xml
+Sitemap: https://verisa.xyz/sitemap.xml

@@ -1,10 +1,10 @@
-// Kyrone studio: the owner's settings for what the site shows about the token (CA, ticker, buy and chart links,
+// Verisa studio: the owner's settings for what the site shows about the token (CA, ticker, buy and chart links,
 // X and GitHub links) plus a buyback & burn log. Server only. Nothing here holds a wallet key or sends a transaction:
 // every buyback or burn is a transaction the owner already sent; the studio only records its hash, and the server
 // reads the receipt from Robinhood Chain to fill in the real amount, so the log cannot claim more than happened.
 //
 // Files in DATA: token.json (settings + log), secrets.json (0600, the studio key).
-// The studio key is generated on first use; the owner reads it on the server:  cat /opt/kyron/data/secrets.json
+// The studio key is generated on first use; the owner reads it on the server:  cat /opt/verisa/data/secrets.json
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
@@ -14,7 +14,7 @@ import { DATA, chainConfig } from './config.mjs';
 const TOKEN = join(DATA, 'token.json');
 const SECRETS = join(DATA, 'secrets.json');
 const DEAD = ['0x000000000000000000000000000000000000dEaD', '0x0000000000000000000000000000000000000000'];
-const DEFAULTS = { ca: '', symbol: '', buy: '', chart: '', x: 'https://x.com/kyroneagent', github: 'https://github.com/kyronehq/kyrone', entries: [] };
+const DEFAULTS = { ca: '', symbol: '', buy: '', chart: '', x: '', github: '', entries: [] };
 
 const read = async (f, d) => { try { return JSON.parse(await readFile(f, 'utf8')); } catch { return d; } };
 async function write(f, v, mode = 0o600) {
@@ -39,7 +39,7 @@ const digest = x => createHash('sha256').update(String(x)).digest();
 /** 10 wrong keys from one address lock it out for 10 minutes. Origin must be the site itself. */
 export async function gate(req) {
   const origin = req.headers.origin;
-  const site = (process.env.PUBLIC_BASE_URL || 'https://kyrone.org').replace(/\/$/, '');
+  const site = (process.env.PUBLIC_BASE_URL || 'https://verisa.xyz').replace(/\/$/, '');
   if (origin && origin !== site && !/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)) throw new StudioError('Forbidden.', 403);
   const who = String(req.headers['x-forwarded-for'] || 'local').split(',')[0].trim(), now = Date.now();
   const m = (misses.get(who) || []).filter(t => now - t < 600_000);

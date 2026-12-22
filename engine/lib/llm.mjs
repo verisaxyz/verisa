@@ -25,7 +25,7 @@ async function postOnce(url, key, body, timeoutMs) {
   try {
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}`, 'user-agent': UA, 'x-title': 'Kyrone' },
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}`, 'user-agent': UA, 'x-title': 'Verisa' },
       body: JSON.stringify(body),
       signal: ctl.signal,
     });

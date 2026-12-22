@@ -4,34 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Kyrone studio</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Verisa studio</title>
+<link rel="icon" href="/favicon-verisa-32.png" type="image/png" sizes="32x32">
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/dark.css">
 <style>
   body{background:#efe7d8;color:#3a3028}
   .st{max-width:980px;margin:0 auto;padding:110px 24px 80px}
   .st h1{font-size:clamp(34px,4vw,48px);margin:6px 0 8px}
   .st .lead{opacity:.75;max-width:60ch;margin-bottom:28px}
-  .card{background:#f7f2e8;border:1px solid rgba(58,48,40,.14);border-radius:14px;padding:24px;margin-bottom:18px}
+  .card{background:#f7f2e8;border:1px solid rgba(21,37,31,.14);border-radius:14px;padding:24px;margin-bottom:18px}
   .card h2{font-size:24px;margin:0 0 4px}
   .card .hint{font-size:13px;opacity:.65;margin:0 0 16px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .grid .full{grid-column:1/-1}
   label{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.7;margin-bottom:6px;font-family:var(--mono,ui-monospace,monospace)}
-  input,select,textarea{width:100%;box-sizing:border-box;border:1px solid rgba(58,48,40,.22);background:#fffdf8;border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;color:inherit}
+  input,select,textarea{width:100%;box-sizing:border-box;border:1px solid rgba(21,37,31,.22);background:#fffdf8;border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;color:inherit}
   textarea{min-height:150px;resize:vertical;line-height:1.5}
   input:focus,select:focus,textarea:focus{outline:2px solid rgba(178,138,70,.5);outline-offset:1px}
   .acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
-  .btn-line{border:1px solid rgba(58,48,40,.3);background:transparent;color:inherit}
+  .btn-line{border:1px solid rgba(21,37,31,.3);background:transparent;color:inherit}
   .msg{font-size:13px;min-height:18px}
   .msg.err{color:#a3402a}.msg.ok{color:#4f6b2f}
-  .list{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid rgba(58,48,40,.12)}
-  .list li{display:grid;grid-template-columns:86px 1fr auto auto;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(58,48,40,.1);font-size:14px}
-  .tag{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid rgba(58,48,40,.25);text-align:center;font-family:var(--mono,ui-monospace,monospace)}
+  .list{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid rgba(21,37,31,.12)}
+  .list li{display:grid;grid-template-columns:86px 1fr auto auto;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(21,37,31,.1);font-size:14px}
+  .tag{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid rgba(21,37,31,.25);text-align:center;font-family:var(--mono,ui-monospace,monospace)}
   .tag.burn{border-color:#c9824a;color:#9a5a26}
   .link{background:none;border:0;color:#a3402a;cursor:pointer;font-size:13px;padding:0}
   .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
-  .kv div{border-top:1px solid rgba(58,48,40,.15);padding-top:8px}
+  .kv div{border-top:1px solid rgba(21,37,31,.15);padding-top:8px}
   .kv p{margin:0}.kv .mono{font-size:11px;opacity:.6}
   .locked [data-need]{display:none}
   @media (max-width:720px){.grid,.kv{grid-template-columns:1fr 1fr}.list li{grid-template-columns:80px 1fr auto}}
@@ -39,7 +40,7 @@
 </head>
 <body class="page">
 <header class="nav solid">
-  <a class="brand" href="/"><img src="/img/logo-dark.png" alt=""><span>Kyrone</span></a>
+  <a class="brand" href="/"><img src="/img/logo-verisa.png" alt=""><span>Verisa</span></a>
   <nav class="nav-links"><a href="/#status">Status</a><a href="/#buyback">Buyback &amp; burn</a></nav>
   <button class="btn btn-dark js-lock" type="button" hidden>Lock</button>
 </header>
@@ -51,7 +52,7 @@
 
   <section class="card js-login">
     <h2 class="serif">Studio key</h2>
-    <p class="hint">On the server: <span class="mono">cat /opt/kyron/data/secrets.json</span>. The key stays in this tab only.</p>
+    <p class="hint">On the server: <span class="mono">cat /opt/verisa/data/secrets.json</span>. The key stays in this tab only.</p>
     <form class="acts js-login-form" autocomplete="off">
       <input type="password" name="key" placeholder="Studio key" style="flex:1;min-width:240px" required>
       <button class="btn btn-dark" type="submit">Open studio</button>
@@ -71,7 +72,7 @@
     <form class="js-cfg">
       <div class="grid">
         <div class="full"><label for="ca">Contract address (CA)</label><input id="ca" name="ca" placeholder="0x…" spellcheck="false"></div>
-        <div><label for="symbol">Ticker</label><input id="symbol" name="symbol" placeholder="KYRONE" spellcheck="false"></div>
+        <div><label for="symbol">Ticker</label><input id="symbol" name="symbol" placeholder="VERISA" spellcheck="false"></div>
         <div><label for="buy">Buy link</label><input id="buy" name="buy" placeholder="https://…"></div>
         <div><label for="chart">Chart link</label><input id="chart" name="chart" placeholder="https://dexscreener.com/…"></div>
         <div><label for="x">X</label><input id="x" name="x" placeholder="https://x.com/…"></div>
@@ -83,7 +84,7 @@
 
   <section class="card" data-need>
     <h2 class="serif">Post the CA</h2>
-    <p class="hint">Edit the text, then copy it or open it in X. You post it yourself from the Kyrone account.</p>
+    <p class="hint">Edit the text, then copy it or open it in X. You post it yourself from the Verisa account.</p>
     <textarea class="js-post" spellcheck="false"></textarea>
     <div class="acts">
       <button class="btn btn-dark js-copy" type="button">Copy</button>
@@ -109,7 +110,7 @@
 
 <script type="module">
 const $ = s => document.querySelector(s);
-let KEY = sessionStorage.getItem('kyrone-studio') || '';
+let KEY = sessionStorage.getItem('verisa-studio') || '';
 let STATE = null;
 const fmt = n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -123,8 +124,8 @@ async function api(path, body) {
 function say(el, text, ok) { el.textContent = text; el.className = `msg ${el.className.split(' ').filter(c => c.startsWith('js-')).join(' ')} ${ok ? 'ok' : 'err'}`; }
 
 function postText(c) {
-  const t = c.symbol ? `$${c.symbol}` : 'Kyrone';
-  return `${t} is live.\n\nThe touchstone for AI models. Kyrone sends the same prompts to every provider that sells a model and to the maker's own API, then compares the answers in public. Verdicts land on Robinhood Chain.\n\nCA: ${c.ca || '[set the CA above]'}\n${c.chart ? c.chart + '\n' : ''}kyrone.org`;
+  const t = c.symbol ? `$${c.symbol}` : 'Verisa';
+  return `${t} is live.\n\nThe touchstone for AI models. Verisa sends the same prompts to every provider that sells a model and to the maker's own API, then compares the answers in public. Verdicts land on Robinhood Chain.\n\nCA: ${c.ca || '[set the CA above]'}\n${c.chart ? c.chart + '\n' : ''}verisa.xyz`;
 }
 function render(s) {
   STATE = s; const c = s.config, p = s.public;
@@ -141,10 +142,10 @@ function render(s) {
 }
 async function open() {
   try { render(await api('/api/studio')); $('#st').classList.remove('locked'); $('.js-login').hidden = true; $('.js-lock').hidden = false; }
-  catch (e) { if (KEY) say($('.js-login-msg'), e.message, false); KEY = ''; sessionStorage.removeItem('kyrone-studio'); }
+  catch (e) { if (KEY) say($('.js-login-msg'), e.message, false); KEY = ''; sessionStorage.removeItem('verisa-studio'); }
 }
-$('.js-login-form').addEventListener('submit', e => { e.preventDefault(); KEY = e.target.key.value.trim(); sessionStorage.setItem('kyrone-studio', KEY); e.target.reset(); open(); });
-$('.js-lock').addEventListener('click', () => { sessionStorage.removeItem('kyrone-studio'); location.reload(); });
+$('.js-login-form').addEventListener('submit', e => { e.preventDefault(); KEY = e.target.key.value.trim(); sessionStorage.setItem('verisa-studio', KEY); e.target.reset(); open(); });
+$('.js-lock').addEventListener('click', () => { sessionStorage.removeItem('verisa-studio'); location.reload(); });
 $('.js-cfg').addEventListener('submit', async e => {
   e.preventDefault(); const m = $('.js-cfg-msg'); say(m, 'Saving…', true);
   try { render(await api('/api/studio', Object.fromEntries(new FormData(e.target)))); say(m, 'Saved. The site updates within 30 seconds.', true); } catch (err) { say(m, err.message, false); }

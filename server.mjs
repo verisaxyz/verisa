@@ -1,4 +1,4 @@
-// Kyrone — web + API.
+// Verisa — web + API.
 // Run: node server.mjs   (PORT env, default 5995; reads kyron/.env)
 import http from 'node:http';
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
@@ -47,7 +47,7 @@ const ADDR = /^0x[0-9a-fA-F]{40}$/;
 // 2) POST /api/scan {address, signature} → server verifies and runs the probes itself
 //    (hunters never submit answers, so they cannot fake them)
 const challenges = new Map();
-const scanMessage = (addr, nonce, epoch) => `Kyrone Scan\n\nI ask Kyrone to run my assigned probes for epoch ${epoch}.\nThis is not a transaction and costs nothing.\n\nAddress: ${addr}\nNonce: ${nonce}`;
+const scanMessage = (addr, nonce, epoch) => `Verisa Scan\n\nI ask Verisa to run my assigned probes for epoch ${epoch}.\nThis is not a transaction and costs nothing.\n\nAddress: ${addr}\nNonce: ${nonce}`;
 let scanBusy = 0;
 
 async function handleScan(req, res, path) {
@@ -144,7 +144,7 @@ async function handleProof(res) {
   }
   const targets = cur ? (await readJson(join(DATA, 'epochs', String(cur.id), 'targets.json'), [])) : [];
   return send(res, 200, {
-    what: 'Kyrone checks whether the model behind a third-party AI API is the one you pay for: same prompts to the provider and to the model maker\'s own API, compared statistically.',
+    what: 'Verisa checks whether the model behind a third-party AI API is the one you pay for: same prompts to the provider and to the model maker\'s own API, compared statistically.',
     epoch: cur ? { id: cur.id, state: cur.state, probeSetHash: cur.hash, openedAt: cur.openedAt, revealAfter: cur.revealAfter, onchain: !!cur.onchain, tx: cur.tx || null } : null,
     targets: targets.map(t => ({ model: t.label, provider: t.provider, endpoint: t.tag, declaredQuantization: t.quantization })),
     activity: { apiCallsThisEpoch: calls, endpointsAnsweredThisEpoch: providers, lastCallAt: lastCall },
@@ -241,4 +241,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, HOST, () => console.log(`Kyrone → http://localhost:${PORT}`));
+server.listen(PORT, HOST, () => console.log(`Verisa → http://localhost:${PORT}`));

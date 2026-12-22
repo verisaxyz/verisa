@@ -1,0 +1,70 @@
+/* ================= dark theme overrides (loaded last) ================= */
+html{color-scheme:dark}
+::selection{background:var(--gold);color:var(--paper)}
+
+/* nav */
+.nav.solid{background:rgba(11,20,18,.82);box-shadow:0 1px 0 rgba(227,236,231,.08)}
+
+/* buttons */
+.btn-dark{background:var(--on-deep);color:var(--paper)}
+.btn-dark:hover{background:#ffffff}
+.btn-ghost{background:rgba(11,20,18,.45);color:var(--espresso);box-shadow:inset 0 0 0 1px rgba(227,236,231,.28)}
+.btn-ghost:hover{background:rgba(11,20,18,.7)}
+.btn-cream{background:var(--on-deep);color:var(--paper)}
+.btn-gold{color:#14211d}
+.btn-line:hover{background:rgba(227,236,231,.06)}
+.pill{background:var(--deep);color:var(--on-deep);box-shadow:inset 0 0 0 1px rgba(227,236,231,.14)}
+
+/* hero: dim the painted temple so light type reads */
+.hero-bg{filter:brightness(.42) saturate(.75) hue-rotate(-8deg)}
+.hero-fade{background:
+  radial-gradient(55% 45% at 50% 42%,rgba(11,20,18,.55),rgba(11,20,18,0) 70%),
+  linear-gradient(180deg,rgba(11,20,18,.35) 0%,rgba(11,20,18,0) 30%,rgba(11,20,18,0) 62%,var(--paper) 100%)}
+.hero-title{text-shadow:0 2px 34px rgba(0,0,0,.55)}
+.hl{background:rgba(11,20,18,.55);box-shadow:inset 0 0 0 1px rgba(227,236,231,.14)}
+.hl:hover{background:rgba(26,58,51,.85)}
+
+/* jade bands (manifesto / story) */
+.manifesto .label,.story .label,.mani-copy .mono{color:#86b0a2}
+.mani-copy .lead{color:#cfe0d8}
+.story-title em{color:var(--gold)}
+.v-scan .q{background:var(--deep)}
+.v-scan .q span{color:var(--on-deep)}
+.t1{color:#14211d}
+.t2{background:#5f8f80;color:#0b1412}
+.era-kyron{background:linear-gradient(90deg,rgba(95,143,128,0),rgba(95,143,128,.14))}
+
+/* big step numbers: faint watermark */
+.era .num,.step-text .num{color:rgba(227,236,231,.08)}
+
+/* brass bands (brand world / trust) */
+.brand-sec,.trust{background:linear-gradient(180deg,#1c261d,#151d17)}
+.brand-head .label,.trust-head .label{color:rgba(232,239,235,.55)}
+.brand-head .h2 em,.trust-head .h2 em{color:var(--gold)}
+.trust-col{background:var(--surface);box-shadow:inset 0 0 0 1px rgba(227,236,231,.08)}
+
+/* surfaces on dark */
+.demo,.nt,.fine,.pg-card,.board-table,.mrow,.side,.sheet,.pr-flow li{box-shadow:inset 0 0 0 1px rgba(227,236,231,.07)}
+.side.b{background:var(--deep)}
+.sheet i,.side i{background:rgba(227,236,231,.12)}
+.rows .row:hover{background:rgba(95,143,128,.1)}
+.m-ref .pv{color:#14211d}
+.m-ref .xs{color:var(--gold)}
+.join-card{box-shadow:0 30px 60px -30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(227,236,231,.08)}
+
+/* notify art: darken the temple photo */
+.join-compose .jc-bg{filter:brightness(.4) saturate(.7) hue-rotate(-8deg)}
+.join-compose::after{background:linear-gradient(180deg,rgba(11,20,18,0) 40%,rgba(11,20,18,.5))}
+
+/* errors readable on dark */
+.form-msg.err,.msg.err{color:#ec8d6d}
+
+/* buyback block: match the dark palette */
+.bb{background:var(--deep-2);color:var(--on-deep)}
+
+/* compare chart: provider curve + axis visible on the dark card */
+.curve.tgt{stroke:#7fb3a3}
+.axis{stroke:rgba(227,236,231,.25)}
+
+/* Verisa logo */
+.brand img{width:30px;height:30px;object-fit:contain}
