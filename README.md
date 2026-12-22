@@ -1,6 +1,6 @@
 # Verisa
 
-**The touchstone for AI models.** Verisa checks whether the model behind a third-party AI API is the one you pay for.
+**The touchstone for AI models.** Live at [verisa.xyz](https://verisa.xyz). Verisa checks whether the model behind a third-party AI API is the one you pay for.
 
 The same prompts go to a provider's endpoint and to the model maker's own API. The answers are compared statistically, and the verdicts are posted on Robinhood Chain (chain id 4663).
 
