@@ -29,6 +29,7 @@
 - Token: not launched yet. The contract address will appear on the site and at https://verisa.xyz/api/token (live: true) at launch, never in DMs.
 - Buyback & burn log (amounts read from each transaction receipt): https://verisa.xyz/api/token
 - Source code (MIT): https://github.com/verisaxyz/verisa
+- X: https://x.com/verisaxyz
 
 ## Holder plans (coming with the token)
 No subscription: levels unlock by holding the token (checked by wallet signature, held 24h+). Features only, not an investment, no promise of returns. Verdicts, raw data and badges stay free for everyone.
