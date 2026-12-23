@@ -63,9 +63,11 @@ function tracker(t) {
   </div>`;
 }
 
-let shown = '';
+let shown = '', fails = 0;
 async function load() {
-  let t; try { const r = await fetch('/api/token', { cache: 'no-store' }); if (!r.ok) return; t = await r.json(); } catch { return; }
+  let t;
+  try { const r = await fetch('/api/token', { cache: 'no-store', signal: AbortSignal.timeout?.(8000) }); if (!r.ok) throw new Error(r.status); t = await r.json(); fails = 0; }
+  catch { if (++fails <= 6) setTimeout(load, 1500 * fails); return; }      // a dropped connection must not hide the CA
   const now = JSON.stringify(t); if (now === shown) return; shown = now;      // redraw only when something changed
   document.documentElement.classList.toggle('token-buy', !!t.buy);
   const tok = document.querySelector('.js-tok');
