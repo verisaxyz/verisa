@@ -1,12 +1,12 @@
 VERISA - bio untuk X (maks 160 karakter)
 
-[Utama] - 132 karakter
-The touchstone for AI models. Verisa checks that the model behind an API is the one you pay for. Verdicts settle on Robinhood Chain.
+[Utama, dipakai sekarang] - 151 karakter
+The touchstone for AI models. Verisa checks that the model behind an API is the one you pay for. Built for Robinhood Chain. github.com/verisaxyz/verisa
 
-[Alternatif: lebih teknis] - 131 karakter
+[Setelah kontrak live: lebih teknis] - 131 karakter
 Same prompts to the provider and the maker. Answers compared statistically, verdicts posted on Robinhood Chain. Is your model real?
 
-[Alternatif: tegas] - 112 karakter
+[Setelah kontrak live: tegas] - 112 karakter
 Your AI API says it is Kimi K3. Is it? Verisa tests the model behind the endpoint and puts the verdict on-chain.
 
 [Alternatif: pendek] - 59 karakter
