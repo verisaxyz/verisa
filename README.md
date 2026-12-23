@@ -2,7 +2,7 @@
   <a href="https://verisa.xyz"><img src="brand/verisa-x-kit/banner/verisa-banner-x-1500x500.jpg" alt="Verisa: the touchstone for AI models" width="100%"></a>
 </p>
 
-<p align="center"><img src="public/img/logo-verisa.png" alt="Verisa logo" width="112"></p>
+<p align="center"><img src="brand/verisa-x-kit/logo/verisa-logo-512.jpg" alt="Verisa logo" width="112"></p>
 
 <h1 align="center">Verisa</h1>
 
