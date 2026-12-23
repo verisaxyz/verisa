@@ -44,6 +44,7 @@
   </div>
 
   <div class="num-grid js-nums"></div>
+  <p><a class="btn btn-dark js-share" href="#" target="_blank" rel="noopener" hidden>Share on X</a></p>
 
   <section class="pg-card js-open" hidden>
     <h3 class="serif">This epoch is still running.</h3>
@@ -88,6 +89,14 @@ const tiles = j.open
      [x.exactTargetVsRef == null ? '—' : `${Math.round(x.exactTargetVsRef * 100)}%`, 'exact vs ref'],
      [x.exactRefVsRef == null ? '—' : `${Math.round(x.exactRefVsRef * 100)}%`, 'ref vs ref']];
 $('.js-nums').innerHTML = tiles.map(([v, l]) => `<div class="nt"><b class="serif">${esc(v)}</b><span class="mono xs">${esc(l)}</span></div>`).join('');
+
+// neutral wording: the numbers speak, nobody is called a fraud
+const said = { match: 'matches the official model', mismatch: 'does not match the official reference', inconclusive: 'is inconclusive' }[x.status];
+if (!j.open && said) {
+  const text = `${label} via ${x.provider}: ${said}.\n${x.n} probes against the maker's own API, epoch ${j.epoch}.\nRaw answers are public:`;
+  const link = `https://verisa.xyz/result.html?${new URLSearchParams({ epoch: j.epoch, tag: x.tag, model: label })}`;
+  const a = $('.js-share'); a.href = `https://x.com/intent/post?${new URLSearchParams({ text, url: link })}`; a.hidden = false;
+}
 
 if (j.open) { $('.js-open').hidden = false; }
 else {

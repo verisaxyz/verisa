@@ -163,6 +163,9 @@ $('.js-scan').addEventListener('click', async () => {
     hmsg('Running your probes against the provider and the official API…');
     const r = await api('/api/scan', { address: hunt.addr, signature, nonce });
     hmsg(`Done: ${r.valid}/${r.probes} probes on ${r.model} via ${r.endpoint}. Counted for epoch ${r.epoch}.`);
+    const t = `I just ran a Verisa Scan: ${r.valid} probes on ${r.model} via ${r.endpoint}, compared with the maker's own API.\nIs your AI API the model you pay for?`;
+    const s = document.createElement('a'); s.textContent = ' Share on X'; s.target = '_blank'; s.rel = 'noopener'; s.style.textDecoration = 'underline';
+    s.href = `https://x.com/intent/post?${new URLSearchParams({ text: t, url: 'https://verisa.xyz' })}`; $('.js-hunt-msg').append(s);
     loadStatus();
   } catch (e) { hmsg(e.message || 'Scan failed.', true); }
   finally { huntState(); }
