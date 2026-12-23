@@ -1,4 +1,14 @@
-# Verisa
+<p align="center">
+  <a href="https://verisa.xyz"><img src="brand/verisa-x-kit/banner/verisa-banner-x-1500x500.jpg" alt="Verisa: the touchstone for AI models" width="100%"></a>
+</p>
+
+<p align="center"><img src="public/img/logo-verisa.png" alt="Verisa logo" width="112"></p>
+
+<h1 align="center">Verisa</h1>
+
+<p align="center">
+  <a href="https://verisa.xyz">Website</a> · <a href="https://x.com/verisaxyz">X</a> · <a href="https://www.npmjs.com/package/verisa">npm</a>
+</p>
 
 **The touchstone for AI models.** Live at [verisa.xyz](https://verisa.xyz). Verisa checks whether the model behind a third-party AI API is the one you pay for.
 
