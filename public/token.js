@@ -28,7 +28,7 @@ function tokenSection(t) {
   return `<div class="tok-inner">
     <div class="tok-main">
       <p class="mono label light">Token</p><h2 class="serif h2">${name} is <em>live</em>.</h2>
-      <p class="tok-lead">Hold it for 24 hours to raise your daily Scan limit: 10 Scans from 1M tokens, 50 from 10M. The board and the raw data stay free for everyone.</p>
+      <p class="tok-lead">Hold it for 24 hours to raise your daily Scan limit: 10 Scans from 1M tokens, 50 from 10M. Scans open with the first epoch. The board and the raw data stay free for everyone.</p>
       <p class="mono xs tok-k">Contract address · Robinhood Chain</p>
       <button class="tok-ca mono" type="button" data-ca="${esc(t.ca)}" title="Copy the contract address"><span>${esc(t.ca)}</span><b class="tok-copy" aria-live="polite">Copy</b></button>
       <div class="tok-cta">
@@ -104,4 +104,7 @@ async function addNetwork() {
   } catch (e) { m.textContent = e?.code === 4001 ? 'Cancelled in the wallet.' : 'Your wallet could not add it. Add chain ID 4663 by hand.'; }
 }
 load();
-setInterval(() => { if (!document.hidden) load(); }, 60_000);      // a page left open shows the CA soon after launch
+// a page left open shows the CA within seconds of launch; after that a slower refresh is enough
+let last = Date.now();
+setInterval(() => { if (!document.hidden && Date.now() - last >= (shown.includes('"live":true') ? 60_000 : 12_000)) { last = Date.now(); load(); } }, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = Date.now(); load(); } });
