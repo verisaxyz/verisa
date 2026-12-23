@@ -1,6 +1,7 @@
 // Epoch lifecycle: open → (house runs + hunter scans) → close: aggregate → post → reveal → hunter root.
 import { randomBytes, createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import { AbiCoder, keccak256 } from 'ethers';
 import { join } from 'node:path';
 import { MODELS, PARAMS, DATA } from './config.mjs';
 import { probeSet } from './probes.mjs';
@@ -8,8 +9,8 @@ import { listEndpoints } from './llm.mjs';
 import { runBatch, rowsFor } from './runner.mjs';
 import { evaluate, similarity } from './stats.mjs';
 import { dataTree, hunterTree } from './merkle.mjs';
-import { P, readJson, writeJson, readRaw, publish } from './store.mjs';
-import { budgetLeft } from './budget.mjs';
+import { P, readJson, writeJson, writeText, readRaw, publish } from './store.mjs';
+import { budgetLeft, HOUSE_SHARE } from './budget.mjs';
 import { connect, modelKey, providerAddress, independentAddress, registryMap } from './chain.mjs';
 
 const nowSec = () => Math.floor(Date.now() / 1000);
@@ -63,6 +64,8 @@ export async function openEpoch({ days = PARAMS.epochDays, targets } = {}) {
   const tgts = targets || await snapshotTargets({ onlyValidated: true });
   if (!tgts.length) throw new Error('no validated model with endpoints: run `npm run engine -- validate 40` first');
 
+  // kept until the epoch is recorded: a crash right after the transaction must not lose the seed
+  await writeJson(join(P.epochs(), 'pending.json'), { seed, hash, revealAfter, at: nowSec() });
   const chain = connect({ write: true });
   let id, chainSeed = null, tx = null;
   if (chain) {
@@ -73,7 +76,8 @@ export async function openEpoch({ days = PARAMS.epochDays, targets } = {}) {
     id = (cur?.id || 0) + 1;
   }
   const epoch = { id, hash, revealAfter, openedAt: nowSec(), state: 'open', onchain: !!chain, tx, assignSeed: chainSeed || hash };
-  await writeJson(P.probes(id), JSON.parse(json));
+  await writeText(P.probes(id), json);          // byte for byte what was hashed, so keccak256(file) == hash
+  await writeJson(P.meta(id), epoch);
   await writeJson(P.targets(id), tgts);
   await writeJson(P.current(), { ...epoch, seed });
   log(`epoch ${id} open · ${tgts.length} targets · reveal after ${new Date(revealAfter * 1000).toISOString()} · ${chain ? 'on-chain ' + tx : 'local only (contracts not deployed)'}`);
@@ -115,9 +119,12 @@ export async function assign(epoch, hunter, nProbes) {
   return null;
 }
 
+/** Open and not yet due to close: calls that finish after the close would not be in the verdicts. */
+export const accepting = e => e?.state === 'open' && nowSec() < e.revealAfter;
+
 export async function scan(hunter, nProbes = PARAMS.scanProbes) {
   const epoch = await currentEpoch();
-  if (!epoch || epoch.state !== 'open') throw new Error('no open epoch');
+  if (!epoch || !accepting(epoch)) throw new Error('This epoch has ended. Scan opens with the next one.');
   if (await budgetLeft() <= 0) throw new Error('Today\'s test budget is used up. Scans reopen tomorrow (UTC).');
   const a = await assign(epoch, hunter, nProbes);
   if (!a) throw new Error('nothing left to assign');
@@ -130,11 +137,11 @@ export async function scan(hunter, nProbes = PARAMS.scanProbes) {
 /** Background coverage by the operator. Counted for statistics, never for hunter rewards or the 3-hunter flag rule. */
 export async function houseRun(perTarget = 10) {
   const epoch = await currentEpoch();
-  if (!epoch || epoch.state !== 'open') return null;
+  if (!epoch || !accepting(epoch)) return null;
   const { targets } = await load(epoch.id);
   let n = 0;
   for (const t of targets) {
-    if (await budgetLeft() <= 0) { log('daily budget reached; house run paused until tomorrow (UTC)'); break; }
+    if (await budgetLeft(HOUSE_SHARE) <= 0) { log('house share of the daily budget reached; house run paused until tomorrow (UTC)'); break; }
     const a = await assign(epoch, 'house', perTarget).catch(() => null);
     if (!a) break;
     await runBatch({ epochId: epoch.id, modelId: a.target.model, target: a.target, probes: a.probes, hunter: 'house', concurrency: 1 });
@@ -147,6 +154,9 @@ export async function houseRun(perTarget = 10) {
 
 export async function aggregate(id) {
   const { byId, targets } = await load(id);
+  // Freeze the calls first. Verdicts, on-chain roots and the published file all use this one copy,
+  // also when closing is retried after an error or a Scan finishes late.
+  if (!existsSync(P.final(id))) await writeText(P.final(id), (await readRaw(id)).map(r => JSON.stringify(r) + '\n').join(''));
   const raw = await readRaw(id);
   const results = [];
   for (const t of targets) {
@@ -160,6 +170,17 @@ export async function aggregate(id) {
   return results;
 }
 
+/** The on-chain result of (epoch, provider, model) if an earlier, interrupted close already posted it. */
+async function postedResult(chain, epochId, r) {
+  const key = keccak256(AbiCoder.defaultAbiCoder().encode(['uint64', 'address', 'bytes32'], [epochId, r.providerAddress, modelKey(r.model)]));
+  if (!(await chain.verdicts.posted(key))) return null;
+  for (let id = Number(await chain.verdicts.resultCount()); id > 0; id--) {
+    const on = await chain.verdicts.result(id);
+    if (Number(on.epochId) === epochId && on.modelId === modelKey(r.model) && on.provider.toLowerCase() === r.providerAddress.toLowerCase()) return { id, registered: on.registered };
+  }
+  return null;
+}
+
 export async function closeEpoch() {
   const epoch = await currentEpoch();
   if (!epoch || epoch.state !== 'open') throw new Error('no open epoch');
@@ -171,13 +192,15 @@ export async function closeEpoch() {
   if (chain) {
     try {
       const onchain = await registryMap(chain, MODELS.map(m => m.id));
-      for (const [m, tags] of Object.entries(onchain)) providers[m] = { ...(providers[m] || {}), ...tags };
+      for (const [m, tags] of Object.entries(onchain)) providers[m] = { ...tags, ...(providers[m] || {}) };   // the operator's file wins
     } catch (e) { log(`registry events unavailable: ${e.message}`); }
   }
 
   for (const r of results) {
     r.providerAddress = providerAddress(providers, r.model, r.tag) || independentAddress(r.tag);
     if (!chain || !r.dataRoot || r.status === 'pending') continue;
+    const before = await postedResult(chain, epoch.id, r);          // closing was interrupted: do not post twice
+    if (before) { r.resultId = before.id; r.registered = before.registered; r.settled = !(r.flagged && r.registered); continue; }
     const rc = await (await chain.verdicts.postResult(epoch.id, r.providerAddress, modelKey(r.model), r.dataRoot,
       r.n, Math.min(r.nHunters, 255), r.scoreE6, r.flagged)).wait();
     const ev = rc.logs.map(l => { try { return chain.verdicts.interface.parseLog(l); } catch { return null; } }).find(e => e?.name === 'ResultPosted');
@@ -191,9 +214,9 @@ export async function closeEpoch() {
   await writeJson(resultsFile, results);
 
   // publish everything needed to recompute the verdicts
-  await publish(epoch.id, [[P.probes(epoch.id), 'probes.json'], [P.raw(epoch.id), 'raw.jsonl'], [P.targets(epoch.id), 'targets.json'], [resultsFile, 'results.json']]);
+  await publish(epoch.id, [[P.probes(epoch.id), 'probes.json'], [P.final(epoch.id), 'raw.jsonl'], [P.meta(epoch.id), 'epoch.json'], [P.targets(epoch.id), 'targets.json'], [resultsFile, 'results.json']]);
   const base = (process.env.PUBLIC_BASE_URL || '').replace(/\/$/, '');
-  if (chain) {
+  if (chain && !(await chain.book.epoch(epoch.id)).revealUri) {
     const uri = `${base}/data/epochs/${epoch.id}/probes.json`;
     const rc = await (await chain.book.revealProbeSet(epoch.id, uri)).wait();
     log(`revealed probe set ${uri} ${rc.hash}`);
@@ -260,6 +283,22 @@ export async function settle() {
   return done;
 }
 
+const finalRows = (id, final) => final.map(r => ({
+  model: r.label, provider: r.provider, tag: r.tag, quantization: r.quantization,
+  status: r.status, score: r.scoreE6 / 1e6, p: r.p, probes: r.n, hunters: r.nHunters,
+  registered: !!r.registered, dataUri: `/data/epochs/${id}/raw.jsonl`, tx: r.tx || null,
+  resultId: r.resultId ?? null, outcome: r.outcome || null, epoch: id,
+  running: { comparedProbes: r.n, exactVsOfficial: r.exactTargetVsRef ?? null, officialVsItself: r.exactRefVsRef ?? null },
+}));
+/** Verdicts of the last closed epoch: they stay on the board while the next epoch runs. */
+async function previousEpoch(id) {
+  for (let k = id - 1; k > 0; k--) {
+    const final = await readJson(join(P.pub(k), 'results.json')), meta = await readJson(P.meta(k));
+    if (final) return { epoch: { id: k, hash: meta?.hash ?? null }, results: finalRows(k, final) };
+  }
+  return null;
+}
+
 /** Build data/status.json for the web board (real data only). */
 export async function writeStatus() {
   const epoch = await currentEpoch();
@@ -269,12 +308,7 @@ export async function writeStatus() {
   let results;
   if (epoch.state === 'closed') {
     const final = (await readJson(join(P.epoch(epoch.id), 'results.json'))) || [];
-    results = final.map(r => ({
-      model: r.label, provider: r.provider, tag: r.tag, quantization: r.quantization,
-      status: r.status, score: r.scoreE6 / 1e6, p: r.p, probes: r.n, hunters: r.nHunters,
-      registered: !!r.registered, dataUri: `/data/epochs/${epoch.id}/raw.jsonl`, tx: r.tx || null,
-      resultId: r.resultId ?? null, outcome: r.outcome || null, epoch: epoch.id,
-    }));
+    results = finalRows(epoch.id, final);
   } else {
     const { targets, byId } = await load(epoch.id);
     // running numbers from real answers (not a verdict): how often the provider gave exactly the
@@ -294,8 +328,9 @@ export async function writeStatus() {
   await writeJson(P.status(), {
     epoch: { id: epoch.id, state: epoch.state, probes: raw.filter(r => r.role === 'target' && r.ok).length, hunters: hunters.size,
       revealAfter: epoch.revealAfter, onchain: epoch.onchain, hash: epoch.hash, openTx: epoch.tx || null, openedAt: epoch.openedAt },
-    scanOpen: epoch.state === 'open' && !!process.env.OPENROUTER_API_KEY,
+    scanOpen: accepting(epoch) && !!process.env.OPENROUTER_API_KEY,
     results,
+    previous: epoch.state === 'open' ? await previousEpoch(epoch.id) : null,
     updatedAt: new Date().toISOString(),
   });
 }

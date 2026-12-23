@@ -3,15 +3,16 @@
 import { createHash } from 'node:crypto';
 import { keccak256, toUtf8Bytes } from 'ethers';
 
-export const GENERATOR_VERSION = 'verisa-probes/1';
+export const GENERATOR_VERSION = 'verisa-probes/2';
 
+/** SHA-256 in counter mode over the whole seed. A 32-bit generator would let a provider that has seen a
+ *  few prompts try every state and work out the rest of the set while the epoch is still open. */
 function rng(seedStr) {
-  let h = createHash('sha256').update(seedStr).digest().readUInt32LE(0) || 1;
-  return () => { // mulberry32
-    h |= 0; h = (h + 0x6d2b79f5) | 0;
-    let t = Math.imul(h ^ (h >>> 15), 1 | h);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  let block = Buffer.alloc(0), at = 0, n = 0;
+  return () => {
+    if (at + 4 > block.length) { block = createHash('sha256').update(`${seedStr}:${n++}`).digest(); at = 0; }
+    const x = block.readUInt32LE(at); at += 4;
+    return x / 4294967296;
   };
 }
 

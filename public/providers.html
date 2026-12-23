@@ -46,7 +46,7 @@
       <li>Stake at least 500 USDG for one model you serve, and name your OpenRouter endpoint tag (for example <code>deepinfra/fp8</code>).</li>
       <li>Every epoch Verisa tests that endpoint against the model maker’s own API. Pass, and your badge reads <b>Passing</b> on-chain.</li>
       <li>If a result does not match, you have 24 hours to dispute with evidence. If the flag stands, 20% of the stake is slashed.</li>
-      <li>Leave any time: request exit, wait 7 days, withdraw. Not possible while a flag is open.</li>
+      <li>Leave any time: request exit, wait 7 days, then withdraw within 2 days (after that, request again). Not possible while a flag is open.</li>
     </ol>
   </section>
 
@@ -102,14 +102,14 @@ const CHAIN_HEX = '0x' + Number(cfg.chainId || 4663).toString(16);
 
 $('.js-model').innerHTML = cfg.models.map(m => `<option value="${m.modelId}">${m.label}</option>`).join('');
 fetch('/api/status').then(r => r.json()).then(s => {
-  $('#tags').innerHTML = [...new Set((s.results || []).map(r => r.tag))].map(t => `<option value="${t}">`).join('');
+  $('#tags').innerHTML = [...new Set((s.results || []).map(r => r.tag))].map(t => `<option value="${String(t).replace(/[&<>"]/g, '')}">`).join('');
 }).catch(() => {});
 
 if (cfg.deployed) { document.querySelectorAll('.js-on').forEach(e => (e.hidden = false)); $('.js-off').hidden = true; }
 
 let E, signer, addr, registry, verdicts, usdg;
 const REG = ['function register(bytes32,string,uint256)', 'function topUp(bytes32,uint256)', 'function requestExit(bytes32)', 'function withdraw(bytes32)',
-  'function listing(address,bytes32) view returns (tuple(uint256 stake,string endpointInfo,uint8 status,uint64 lastEpochChecked,uint64 exitAt,bool exists))'];
+  'function listing(address,bytes32) view returns (tuple(uint256 stake,string endpointInfo,uint8 status,uint64 lastEpochChecked,uint64 exitAt,bool exists,uint32 openFlags))'];
 const ERC = ['function approve(address,uint256) returns (bool)', 'function allowance(address,address) view returns (uint256)', 'function balanceOf(address) view returns (uint256)'];
 const VER = ['function dispute(uint256,string)'];
 
@@ -126,7 +126,7 @@ async function refresh() {
   $('.js-register').disabled = ex;
   $('.js-topup').disabled = !ex;
   $('.js-exit').disabled = !ex || Number(l.status) === 2;
-  $('.js-withdraw').disabled = !ex || !exitAt || Date.now() / 1000 < exitAt || Number(l.status) === 2;
+  $('.js-withdraw').disabled = !ex || !exitAt || Date.now() / 1000 < exitAt || Date.now() / 1000 > exitAt + 2 * 86400 || Number(l.status) === 2;
   $('.js-dispute').disabled = false;
 }
 
@@ -145,7 +145,7 @@ $('.js-connect').addEventListener('click', async () => {
   if (!window.ethereum) return msg('No wallet found. Install a browser wallet first.', true);
   if (!cfg.deployed) return msg('Contracts are not live yet.', true);
   try {
-    E = await import('https://cdn.jsdelivr.net/npm/ethers@6.14.0/+esm');
+    E = await import('/vendor/ethers-6.17.0.min.js');
     await window.ethereum.request({ method: 'eth_requestAccounts' });
     await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_HEX }] });
     const bp = new E.BrowserProvider(window.ethereum);

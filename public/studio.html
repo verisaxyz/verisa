@@ -125,7 +125,7 @@ function say(el, text, ok) { el.textContent = text; el.className = `msg ${el.cla
 
 function postText(c) {
   const t = c.symbol ? `$${c.symbol}` : 'Verisa';
-  return `${t} is live.\n\nThe touchstone for AI models. Verisa sends the same prompts to every provider that sells a model and to the maker's own API, then compares the answers in public. Verdicts land on Robinhood Chain.\n\nCA: ${c.ca || '[set the CA above]'}\n${c.chart ? c.chart + '\n' : ''}verisa.xyz`;
+  return `${t} is live.\n\nThe touchstone for AI models. Verisa sends the same prompts to every provider that sells a model and to the maker's own API, then compares the answers in public. Built for Robinhood Chain.\n\nCA: ${c.ca || '[set the CA above]'}\n${c.chart ? c.chart + '\n' : ''}verisa.xyz`;
 }
 function render(s) {
   STATE = s; const c = s.config, p = s.public;

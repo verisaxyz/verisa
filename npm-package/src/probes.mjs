@@ -3,8 +3,19 @@
 import { createHash } from 'node:crypto';
 import { keccak256Text } from './hash.mjs';
 
-export const GENERATOR_VERSION = 'verisa-probes/1';
+export const GENERATOR_VERSION = 'verisa-probes/2';
 
+// SHA-256 in counter mode over the whole seed, so seeing some prompts does not reveal the rest
+function rng2(seedStr) {
+  let block = Buffer.alloc(0), at = 0, n = 0;
+  return () => {
+    if (at + 4 > block.length) { block = createHash('sha256').update(`${seedStr}:${n++}`).digest(); at = 0; }
+    const x = block.readUInt32LE(at); at += 4;
+    return x / 4294967296;
+  };
+}
+
+// version 1, kept so older sets can still be regenerated
 function rng(seedStr) {
   let h = createHash('sha256').update(seedStr).digest().readUInt32LE(0) || 1;
   return () => { // mulberry32
@@ -76,7 +87,7 @@ const GEN = {
 const MIX = ['multiply', 'multiply', 'addMany', 'sequence', 'count', 'code', 'code', 'json', 'logic', 'fact'];
 
 export function generateProbes(seed, n = 300, version = GENERATOR_VERSION) {
-  const r = rng(`${version}:${seed}`);
+  const r = (version === 'verisa-probes/1' ? rng : rng2)(`${version}:${seed}`);
   return Array.from({ length: n }, (_, i) => {
     const kind = MIX[i % MIX.length];
     return { id: `p${String(i + 1).padStart(3, '0')}`, kind, ...GEN[kind](r) };

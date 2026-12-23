@@ -183,6 +183,48 @@ describe("Verisa contracts", function () {
     expect(await registry.isRegistered(provider, MODEL)).to.equal(false);
   });
 
+  it("a clean later result does not hide an open flag or let the stake leave", async () => {
+    const { registry, book, verdicts, aggregator, arbiter, provider } = await deploy();
+    await registry.connect(provider).register(MODEL, "endpoint", U(1000));
+    await registry.connect(provider).requestExit(MODEL);
+    await openEpoch(book, aggregator); await openEpoch(book, aggregator);
+    await verdicts.connect(aggregator).postResult(1, provider, MODEL, ROOT, 300, 3, 900_000, true);
+    await verdicts.connect(provider).dispute(1, "ipfs://evidence");
+    await verdicts.connect(aggregator).postResult(2, provider, MODEL, ROOT, 300, 3, 0, false);
+    expect((await registry.badge(provider, MODEL))[0]).to.equal(2n);
+    await increase(7 * DAY + 1);
+    await expect(registry.connect(provider).withdraw(MODEL)).to.be.revertedWithCustomError(registry, "UnderReview");
+    await verdicts.connect(arbiter).resolve(1, false);
+    await verdicts.slash(1);
+    expect((await registry.badge(provider, MODEL))[1]).to.equal(U(800));
+  });
+
+  it("an exit request lapses after two days", async () => {
+    const { registry, provider } = await deploy();
+    await registry.connect(provider).register(MODEL, "endpoint", U(500));
+    await registry.connect(provider).requestExit(MODEL);
+    await increase(9 * DAY + 1);
+    await expect(registry.connect(provider).withdraw(MODEL)).to.be.revertedWithCustomError(registry, "ExitExpired");
+    await registry.connect(provider).requestExit(MODEL);
+    await increase(7 * DAY + 1);
+    await registry.connect(provider).withdraw(MODEL);
+    expect(await registry.isRegistered(provider, MODEL)).to.equal(false);
+  });
+
+  it("a dispute the arbiter never answers clears after 14 days", async () => {
+    const { registry, book, verdicts, aggregator, provider, stranger } = await deploy();
+    await registry.connect(provider).register(MODEL, "endpoint", U(500));
+    await openEpoch(book, aggregator);
+    await verdicts.connect(aggregator).postResult(1, provider, MODEL, ROOT, 300, 3, 900_000, true);
+    await verdicts.connect(provider).dispute(1, "ipfs://evidence");
+    await increase(14 * DAY);
+    await expect(verdicts.connect(stranger).expireDispute(1)).to.be.revertedWithCustomError(verdicts, "WindowOpen");
+    await increase(DAY + 1);
+    await verdicts.connect(stranger).expireDispute(1);
+    expect((await registry.badge(provider, MODEL))[0]).to.equal(1n);
+    await expect(verdicts.slash(1)).to.be.revertedWithCustomError(verdicts, "WrongState");
+  });
+
   it("rejects bad input and wrong callers", async () => {
     const { registry, book, verdicts, aggregator, arbiter, provider, provider2, stranger } = await deploy();
     await expect(registry.connect(provider).register(MODEL, "e", U(499))).to.be.revertedWithCustomError(registry, "StakeTooLow");

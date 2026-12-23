@@ -3,13 +3,13 @@
 Solidity 0.8.24, Hardhat. Target: Robinhood Chain mainnet (4663). Stake token: USDG `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` (6 decimals).
 
     npm install
-    npx hardhat test      # 9 tests
+    npx hardhat test      # 12 tests
 
 ## Contracts
 
 **ProviderRegistry**
 - `register(modelId, endpointInfo, stake)` — min 500 USDG per (provider, model)
-- `topUp`, `requestExit` (7-day delay, not while Flagged), `withdraw` (not while Flagged)
+- `topUp`, `requestExit` (7-day delay), `withdraw` (within 2 days after the delay, then the request lapses); neither while any flag is open
 - `badge(provider, modelId)` → `(status, stake, lastEpochChecked)`; status `None | Passing | Flagged | Slashed`
 - status changes and slashing only from `Verdicts`
 
@@ -22,6 +22,7 @@ Solidity 0.8.24, Hardhat. Target: Robinhood Chain mainnet (4663). Stake token: U
 - unregistered endpoints are recorded (independent check) and never slashable
 - `dispute(resultId, evidenceUri)` — provider, within 24h
 - `resolve(resultId, upheld)` — arbiter; upheld clears the flag
+- `expireDispute(resultId)` — anyone, 14 days after the window if the arbiter never answered: the flag is cleared
 - `slash(resultId)` — anyone, after the window or a rejected dispute: 20% of stake, 50% to the epoch hunter pool, 50% to treasury
 - `setHunterRoot(epochId, root)` + `claim(epochId, cumulativeAmount, proof)` — OpenZeppelin StandardMerkleTree leaves `(address, uint256)`; cumulative so roots can be updated; payouts capped by the epoch pool
 

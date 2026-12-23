@@ -1,19 +1,53 @@
 {
   "name": "verisa",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Check that the model behind an AI API is the one you pay for. Compare any OpenAI-compatible endpoint with the model maker's own API, and recompute Verisa's published results.",
   "license": "MIT",
   "author": "Verisa (https://verisa.xyz)",
   "type": "module",
   "main": "src/index.mjs",
-  "exports": { ".": "./src/index.mjs", "./package.json": "./package.json" },
-  "bin": { "verisa": "bin/verisa.mjs" },
-  "files": ["src", "bin", "LICENSE", "README.md"],
-  "engines": { "node": ">=18" },
-  "scripts": { "test": "node test.mjs" },
-  "dependencies": { "@noble/hashes": "^1.8.0", "@openzeppelin/merkle-tree": "1.0.7" },
-  "keywords": ["verisa", "llm", "ai", "model-verification", "openai-compatible", "openrouter", "quantization", "benchmark", "robinhood-chain", "cli"],
+  "exports": {
+    ".": "./src/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "verisa": "bin/verisa.mjs"
+  },
+  "files": [
+    "src",
+    "bin",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.8.0",
+    "@openzeppelin/merkle-tree": "1.0.8"
+  },
+  "keywords": [
+    "verisa",
+    "llm",
+    "ai",
+    "model-verification",
+    "openai-compatible",
+    "openrouter",
+    "quantization",
+    "benchmark",
+    "robinhood-chain",
+    "cli"
+  ],
   "homepage": "https://verisa.xyz",
-  "repository": { "type": "git", "url": "git+https://github.com/verisaxyz/verisa.git", "directory": "npm-package" },
-  "bugs": { "url": "https://github.com/verisaxyz/verisa/issues" }
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/verisaxyz/verisa.git",
+    "directory": "npm-package"
+  },
+  "bugs": {
+    "url": "https://github.com/verisaxyz/verisa/issues"
+  }
 }

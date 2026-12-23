@@ -62,20 +62,25 @@ export function independentAddress(tag) {
  * Registered endpoints straight from ProviderRegistry `Registered` events:
  * { "<model id>": { "<endpointInfo / openrouter tag>": "0xProvider" } }.
  * Providers put their OpenRouter endpoint tag (e.g. "deepinfra/fp8") in endpointInfo.
+ * Nothing on-chain proves who runs an endpoint, so a tag claimed by two addresses counts for neither
+ * until the operator names the right one in data/providers.json.
  */
 export async function registryMap(c, modelIds) {
   const byHash = new Map(modelIds.map(m => [modelKey(m).toLowerCase(), m]));
-  const out = {};
+  const out = {}, contested = new Set();
   const from = Number(c.cfg.deployBlock || 0);
   const latest = await c.provider.getBlockNumber();
-  const step = 50_000;
+  const step = 500_000;   // blocks are about 0.12 s apart
   for (let b = from; b <= latest; b += step) {
     const logs = await c.registry.queryFilter(c.registry.filters.Registered(), b, Math.min(latest, b + step - 1));
     for (const l of logs) {
       const model = byHash.get(String(l.args.modelId).toLowerCase());
       if (!model) continue;
       if (!(await c.registry.isRegistered(l.args.provider, l.args.modelId))) continue; // exited since
-      (out[model] ||= {})[String(l.args.endpointInfo).trim()] = l.args.provider;
+      const tag = String(l.args.endpointInfo).trim(), k = `${model}|${tag}`, had = out[model]?.[tag];
+      if (contested.has(k)) continue;
+      if (had && had !== l.args.provider) { contested.add(k); delete out[model][tag]; continue; }
+      (out[model] ||= {})[tag] = l.args.provider;
     }
   }
   return out;

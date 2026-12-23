@@ -21,11 +21,13 @@ contract ProviderRegistry is Ownable2Step, ReentrancyGuard {
         uint64 lastEpochChecked;
         uint64 exitAt;     // 0 = no exit requested
         bool exists;
+        uint32 openFlags;  // flagged results not yet cleared or slashed
     }
 
     IERC20 public immutable token;          // USDG (6 decimals)
     uint256 public immutable minStake;      // e.g. 500e6
     uint64 public constant EXIT_DELAY = 7 days;
+    uint64 public constant EXIT_WINDOW = 2 days; // then the request lapses, so a stake cannot stay withdrawable at will
     address public verdicts;                // set once
 
     mapping(address => mapping(bytes32 => Listing)) private _listings;
@@ -45,6 +47,7 @@ contract ProviderRegistry is Ownable2Step, ReentrancyGuard {
     error UnderReview();
     error ExitNotRequested();
     error ExitNotReady();
+    error ExitExpired();
     error OnlyVerdicts();
     error VerdictsAlreadySet();
     error ZeroAddress();
@@ -79,7 +82,8 @@ contract ProviderRegistry is Ownable2Step, ReentrancyGuard {
             status: Status.None,
             lastEpochChecked: 0,
             exitAt: 0,
-            exists: true
+            exists: true,
+            openFlags: 0
         });
         token.safeTransferFrom(msg.sender, address(this), stake);
         emit Registered(msg.sender, modelId, stake, endpointInfo);
@@ -98,7 +102,7 @@ contract ProviderRegistry is Ownable2Step, ReentrancyGuard {
     function requestExit(bytes32 modelId) external {
         Listing storage l = _listings[msg.sender][modelId];
         if (!l.exists) revert NotRegistered();
-        if (l.status == Status.Flagged) revert UnderReview();
+        if (l.openFlags != 0) revert UnderReview();
         l.exitAt = uint64(block.timestamp) + EXIT_DELAY;
         emit ExitRequested(msg.sender, modelId, l.exitAt);
     }
@@ -108,7 +112,8 @@ contract ProviderRegistry is Ownable2Step, ReentrancyGuard {
         if (!l.exists) revert NotRegistered();
         if (l.exitAt == 0) revert ExitNotRequested();
         if (block.timestamp < l.exitAt) revert ExitNotReady();
-        if (l.status == Status.Flagged) revert UnderReview();
+        if (l.openFlags != 0) revert UnderReview();
+        if (block.timestamp > l.exitAt + EXIT_WINDOW) revert ExitExpired();
         uint256 amount = l.stake;
         delete _listings[msg.sender][modelId];
         if (amount > 0) token.safeTransfer(msg.sender, amount);
@@ -140,11 +145,12 @@ contract ProviderRegistry is Ownable2Step, ReentrancyGuard {
     function recordResult(address provider, bytes32 modelId, uint64 epochId, bool flagged) external onlyVerdicts {
         Listing storage l = _listings[provider][modelId];
         if (!l.exists) revert NotRegistered();
-        if (l.status == Status.Slashed && !flagged) {
-            // a slashed provider earns Passing again only by a clean result
+        if (flagged) {
+            l.openFlags++;
+            l.status = Status.Flagged;
+        } else if (l.openFlags == 0) {
+            // a clean result never hides a flag that is still open
             l.status = Status.Passing;
-        } else {
-            l.status = flagged ? Status.Flagged : Status.Passing;
         }
         if (epochId > l.lastEpochChecked) l.lastEpochChecked = epochId;
         emit StatusChanged(provider, modelId, l.status, epochId);
@@ -153,8 +159,9 @@ contract ProviderRegistry is Ownable2Step, ReentrancyGuard {
     function clearFlag(address provider, bytes32 modelId) external onlyVerdicts {
         Listing storage l = _listings[provider][modelId];
         if (!l.exists) revert NotRegistered();
-        l.status = Status.Passing;
-        emit StatusChanged(provider, modelId, Status.Passing, l.lastEpochChecked);
+        l.openFlags--;
+        l.status = l.openFlags == 0 ? Status.Passing : Status.Flagged;
+        emit StatusChanged(provider, modelId, l.status, l.lastEpochChecked);
     }
 
     /// @notice Cut `bps` of the stake and send it to the Verdicts contract for splitting.
@@ -163,9 +170,10 @@ contract ProviderRegistry is Ownable2Step, ReentrancyGuard {
         if (!l.exists) revert NotRegistered();
         amount = (l.stake * bps) / 10_000;
         l.stake -= amount;
-        l.status = Status.Slashed;
+        l.openFlags--;
+        l.status = l.openFlags == 0 ? Status.Slashed : Status.Flagged;
         if (amount > 0) token.safeTransfer(verdicts, amount);
         emit Slashed(provider, modelId, amount, l.stake);
-        emit StatusChanged(provider, modelId, Status.Slashed, l.lastEpochChecked);
+        emit StatusChanged(provider, modelId, l.status, l.lastEpochChecked);
     }
 }

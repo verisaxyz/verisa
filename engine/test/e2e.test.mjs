@@ -85,7 +85,7 @@ test('full epoch: open → scans by 3 hunters → close → post → slash → h
     { model: MODEL, label: 'Kimi K3', tag: 'honest/fp8', provider: 'Honest', quantization: 'fp8', logprobs: false, seed: false },
     { model: MODEL, label: 'Kimi K3', tag: 'shady/fp4', provider: 'Shady', quantization: 'fp4', logprobs: false, seed: false },
   ];
-  const ep = await E.openEpoch({ days: 4 / 86400, targets });
+  const ep = await E.openEpoch({ days: 20 / 86400, targets });
   assert.equal(ep.onchain, true);
   assert.equal((await book.epoch(ep.id)).probeSetHash, ep.hash);
 
@@ -99,8 +99,10 @@ test('full epoch: open → scans by 3 hunters → close → post → slash → h
   const live = JSON.parse(readFileSync(join(tmp, 'status.json'), 'utf8'));
   assert.equal(live.results.every(r => r.status === 'pending'), true, 'no verdicts while the epoch is open');
 
-  await new Promise(r => setTimeout(r, 4500));
-  await provider.send('evm_increaseTime', [10]); await provider.send('evm_mine', []);
+  await assert.rejects(E.closeEpoch(), /not ended/);
+  await new Promise(r => setTimeout(r, Math.max(0, ep.revealAfter * 1000 - Date.now()) + 1100));
+  await assert.rejects(E.scan(hunters[0]), /ended/, 'no Scan is taken after the end');
+  await provider.send('evm_increaseTime', [30]); await provider.send('evm_mine', []);
   const results = await E.closeEpoch();
   const honest = results.find(r => r.tag === 'honest/fp8'), bad = results.find(r => r.tag === 'shady/fp4');
   assert.equal(honest.status, 'match', `honest p=${honest.p}`);
@@ -110,6 +112,17 @@ test('full epoch: open → scans by 3 hunters → close → post → slash → h
   assert.equal((await registry.badge(shady.address, id(MODEL)))[0], 2n); // Flagged
 
   const pub = join(tmp, 'public', 'epochs', String(ep.id));
+  const { keccak256 } = await import('ethers');
+  assert.equal(keccak256(readFileSync(join(pub, 'probes.json'))), ep.hash, 'the published file itself hashes to the committed value');
+
+  // an interrupted close is finished later without posting twice; a late answer changes nothing
+  const { writeJson, appendRaw, P } = await import('../lib/store.mjs');
+  const cur = JSON.parse(readFileSync(join(tmp, 'epochs', 'current.json'), 'utf8'));
+  await writeJson(P.current(), { ...cur, state: 'open' });
+  await appendRaw(ep.id, [{ model: MODEL, target: 'honest/fp8', role: 'target', ok: true, text: 'late', runId: 'late', probeId: 'p001', endpoint: 'honest/fp8', hunter: hunters[0], ts: 'x' }]);
+  const again = await E.closeEpoch();
+  assert.equal(await verdicts.resultCount(), 2n);
+  assert.deepEqual(again.map(r => [r.tag, r.resultId, r.dataRoot, r.status]), results.map(r => [r.tag, r.resultId, r.dataRoot, r.status]));
   assert.ok(existsSync(join(pub, 'probes.json')) && existsSync(join(pub, 'raw.jsonl')));
   assert.equal((await book.epoch(ep.id)).revealUri, `http://localhost/data/epochs/${ep.id}/probes.json`);
 
@@ -132,4 +145,5 @@ test('full epoch: open → scans by 3 hunters → close → post → slash → h
   const final = JSON.parse(readFileSync(join(tmp, 'status.json'), 'utf8'));
   assert.equal(final.epoch.state, 'closed');
   assert.equal(final.results.find(r => r.tag === 'shady/fp4').status, 'mismatch');
+  assert.ok(final.results.find(r => r.tag === 'honest/fp8').running.exactVsOfficial > 0.7);
 });

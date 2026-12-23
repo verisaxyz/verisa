@@ -28,10 +28,10 @@ test('scan history needs the wallet owner\'s signature, once', async () => {
   try {
     for (let i = 0; i < 80; i++) { try { if ((await fetch(U + '/api/health')).ok) break; } catch { await new Promise(r => setTimeout(r, 150)); } }
     const [, c] = await post('/api/me/challenge', { address: w.address }), signature = await w.signMessage(c.message);
-    const [s1, me] = await post('/api/me', { address: w.address, signature }); assert.equal(s1, 200); assert.equal(me.scans.length, 1); assert.equal(me.scansPerDay, 3);
-    assert.equal((await post('/api/me', { address: w.address, signature }))[0], 400);
+    const nonce = c.nonce, [s1, me] = await post('/api/me', { address: w.address, signature, nonce }); assert.equal(s1, 200); assert.equal(me.scans.length, 1); assert.equal(me.scansPerDay, 3);
+    assert.equal((await post('/api/me', { address: w.address, signature, nonce }))[0], 400);
     const [, c2] = await post('/api/me/challenge', { address: w.address });
-    assert.equal((await post('/api/me', { address: w.address, signature: await other.signMessage(c2.message) }))[0], 401);
+    assert.equal((await post('/api/me', { address: w.address, signature: await other.signMessage(c2.message), nonce: c2.nonce }))[0], 401);
     assert.equal((await (await fetch(`${U}/api/level/${w.address}`)).json()).level, 'open');
     for (const f of ['/data/scan-log.json', '/data/../scan-log.json', '/data/%2e%2e/scan-log.json']) assert.ok(!(await (await fetch(U + f)).text()).includes(w.address)); // never served publicly
   } finally { p.kill(); rmSync(dir, { recursive: true, force: true }); }

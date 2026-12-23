@@ -1,9 +1,9 @@
 # Verisa
 
-> The touchstone for AI models. Verisa checks whether the model behind a third-party AI API is the one you pay for, in public, on Robinhood Chain.
+> The touchstone for AI models. Verisa checks whether the model behind a third-party AI API is the one you pay for, in public. Built for Robinhood Chain.
 
 ## What it does
-- Third-party providers (on OpenRouter and elsewhere) serve open-weight models such as Kimi K3. A buyer cannot see their servers: a provider could quietly serve a smaller model, a heavily quantized copy, or a different model.
+- Third-party providers (tested through OpenRouter) serve open-weight models such as Kimi K3. A buyer cannot see their servers: a provider could quietly serve a smaller model, a heavily quantized copy, or a different model.
 - Each epoch (7 days) Verisa generates ~300 fresh test prompts from a secret seed and locks their hash before testing.
 - Every prompt goes to the provider endpoint and, in the same time window, twice to the model maker's own API (temperature 0, fixed length). OpenRouter calls pin one provider with fallbacks disabled.
 - Answers are compared with open, deterministic statistics (similarity test + embedding test, Bonferroni). A "mismatch" needs p < 0.001 over 200+ probes from 3+ independent hunters.

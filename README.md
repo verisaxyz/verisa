@@ -2,7 +2,7 @@
 
 **The touchstone for AI models.** Live at [verisa.xyz](https://verisa.xyz). Verisa checks whether the model behind a third-party AI API is the one you pay for.
 
-The same prompts go to a provider's endpoint and to the model maker's own API. The answers are compared statistically, and the verdicts are posted on Robinhood Chain (chain id 4663).
+The same prompts go to a provider's endpoint and to the model maker's own API. The answers are compared statistically, and the results are published with the raw data. Once the contracts are deployed, verdicts are also posted on Robinhood Chain (chain id 4663).
 
 Live: **https://verisa.xyz** · status board, raw data, on-chain links · machine-readable summary at [`/llms.txt`](https://verisa.xyz/llms.txt)
 
@@ -17,7 +17,7 @@ Runs on your own keys, with the same maths. Source in [`npm-package`](npm-packag
 
 ## How a verdict is made
 
-- **Probes.** Every epoch uses a fresh probe set (maths, code output, strict JSON, logic, counting, facts) generated from a secret seed. The set's hash is committed on-chain when the epoch opens; the set itself is revealed at close, so nobody can change the test afterwards.
+- **Probes.** Every epoch uses a fresh probe set (maths, code output, strict JSON, logic, counting, facts) generated from a secret seed. The set's hash is published when the epoch opens (and committed on-chain once the contracts are live); the set itself is revealed at close, so nobody can change the test afterwards.
 - **Calls.** Each probe goes to the target endpoint and twice to the maker's reference API, at the same time. `temperature 0`, `top_p 1`, fixed `max_tokens`. OpenRouter calls pin the provider with `allow_fallbacks: false`. Access is bought the normal way, like any user.
 - **Test 1, similarity.** Exact match, first-8-token agreement and character 3-gram cosine. Gap = sim(ref, ref) − sim(target, ref). One-sided paired sign-flip permutation, 20 000 rounds, seeded.
 - **Test 2, embeddings.** Deterministic hashed n-gram embedding (256 dims), linear-kernel MMD on paired answers, sign-flip permutation, 4 000 rounds.
@@ -70,6 +70,8 @@ Operator commands: `npm run engine -- targets | open [days] | house [n] | close 
 
 - The aggregator computes verdicts off-chain and posts them; the raw data is public so anyone can recompute.
 - An arbiter resolves disputes. The owner can rotate roles.
+- "Independent hunters" means different wallets. One person can hold several; free Scans are limited per network, but that is not proof of identity.
+- Nothing on-chain proves who runs an endpoint. A tag claimed by two addresses counts for neither until the operator names the right one in `data/providers.json`.
 - The contracts are not audited.
 - Verisa is a test for AI models. It is not an investment and makes no promise of returns.
 

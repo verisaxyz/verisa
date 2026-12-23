@@ -71,17 +71,18 @@ async function loadStatus() {
   $('.js-probes').textContent = e ? num(e.probes) : '0';
   $('.js-hunters').textContent = e ? num(e.hunters) : '0';
   $('.js-reveal').textContent = e?.revealAfter ? new Date(e.revealAfter * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—';
-  const rows = j.results || [];
+  // the last epoch's verdicts stay on the board while the next one runs
+  const rows = [...(j.previous?.results || []), ...(j.results || [])];
   $('.js-empty').hidden = rows.length > 0;
   $('.js-rows').innerHTML = rows.map(r => {
     const [cls, label] = STATUS[r.status] || STATUS.unregistered;
     return `<div class="row" role="row">
       <span>${esc(r.model)}</span>
       <span>${esc(r.provider)}<span class="tagx">${esc(r.quantization || '')}</span>${r.registered ? '' : '<span class="tagx">· unstaked</span>'}</span>
-      <span><span class="chip ${cls}">${label}</span></span>
+      <span><span class="chip ${cls}">${label}</span>${j.previous ? `<span class="tagx">epoch ${r.epoch || e.id}</span>` : ''}</span>
       <span class="mono">${r.running?.exactVsOfficial != null ? `${Math.round(r.running.exactVsOfficial * 100)}%<span class="tagx">official vs itself ${Math.round(r.running.officialVsItself * 100)}%</span>` : r.score == null ? '—' : Number(r.score).toFixed(3)}</span>
       <span class="mono">${num(r.probes)}</span><span class="mono">${num(r.hunters)}</span>
-      <span><a href="/result.html?epoch=${e.id}&tag=${encodeURIComponent(r.tag)}&model=${encodeURIComponent(r.model)}">Details</a>${r.dataUri ? ` · <a href="${esc(r.dataUri)}" target="_blank" rel="noopener">Raw</a>` : ''}${r.tx ? ` · <a href="https://robinhoodchain.blockscout.com/tx/${esc(r.tx)}" target="_blank" rel="noopener">Tx</a>` : ''}</span>
+      <span><a href="/result.html?epoch=${r.epoch || e.id}&tag=${encodeURIComponent(r.tag)}&model=${encodeURIComponent(r.model)}">Details</a>${r.dataUri ? ` · <a href="${esc(r.dataUri)}" target="_blank" rel="noopener">Raw</a>` : ''}${r.tx ? ` · <a href="https://robinhoodchain.blockscout.com/tx/${esc(r.tx)}" target="_blank" rel="noopener">Tx</a>` : ''}</span>
     </div>`;
   }).join('');
 }
@@ -142,9 +143,9 @@ $('.js-connect').addEventListener('click', async () => {
 $('.js-history').addEventListener('click', async () => {
   try {
     hmsg('Sign to see your own scans (free, no transaction)…');
-    const { message } = await api('/api/me/challenge', { address: hunt.addr });
+    const { message, nonce } = await api('/api/me/challenge', { address: hunt.addr });
     const signature = await window.ethereum.request({ method: 'personal_sign', params: [message, hunt.addr] });
-    const me = await api('/api/me', { address: hunt.addr, signature });
+    const me = await api('/api/me', { address: hunt.addr, signature, nonce });
     if (!me.scans.length) return hmsg(`No scans yet. ${me.scansPerDay - me.usedToday} left today.`);
     const cols = ['at', 'epoch', 'model', 'endpoint', 'probes', 'valid'], cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const url = URL.createObjectURL(new Blob([[cols.join(','), ...me.scans.map(s => cols.map(c => cell(s[c])).join(','))].join('\n')], { type: 'text/csv' }));
@@ -157,10 +158,10 @@ $('.js-scan').addEventListener('click', async () => {
   const b = $('.js-scan');
   try {
     b.disabled = true; hmsg('Sign the message in your wallet (free, no transaction)…');
-    const { message } = await api('/api/scan/challenge', { address: hunt.addr });
+    const { message, nonce } = await api('/api/scan/challenge', { address: hunt.addr });
     const signature = await window.ethereum.request({ method: 'personal_sign', params: [message, hunt.addr] });
     hmsg('Running your probes against the provider and the official API…');
-    const r = await api('/api/scan', { address: hunt.addr, signature });
+    const r = await api('/api/scan', { address: hunt.addr, signature, nonce });
     hmsg(`Done: ${r.valid}/${r.probes} probes on ${r.model} via ${r.endpoint}. Counted for epoch ${r.epoch}.`);
     loadStatus();
   } catch (e) { hmsg(e.message || 'Scan failed.', true); }
@@ -171,7 +172,7 @@ $('.js-claim').addEventListener('click', async () => {
   try {
     const cfg = await fetch('/api/config').then(r => r.json());
     if (!cfg.deployed) throw new Error('Contracts are not deployed yet.');
-    const { Interface } = await import('https://cdn.jsdelivr.net/npm/ethers@6.14.0/+esm');
+    const { Interface } = await import('/vendor/ethers-6.17.0.min.js');
     const iface = new Interface(['function claim(uint64 epochId, uint256 cumulativeAmount, bytes32[] proof)']);
     await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_HEX }] });
     for (const c of hunt.claims) {
@@ -194,7 +195,7 @@ form.addEventListener('submit', async e => {
     const r = await fetch('/api/waitlist', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email }) });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || 'Something went wrong.');
-    msg.textContent = j.already ? `You’re already on the list.` : `You’re on the list. We’ll email you once, when Epoch 1 opens.`;
+    msg.textContent = `You’re on the list. We’ll email you once, when Epoch 1 opens.`;
     form.reset();
   } catch (x) {
     msg.classList.add('err'); msg.textContent = x.message || 'Network error, try again.';

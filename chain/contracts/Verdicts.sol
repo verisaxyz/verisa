@@ -41,6 +41,7 @@ contract Verdicts is Ownable2Step, ReentrancyGuard {
     uint32 public constant MIN_PROBES_TO_FLAG = 200;
     uint8 public constant MIN_HUNTERS_TO_FLAG = 3;
     uint64 public constant DISPUTE_WINDOW = 24 hours;
+    uint64 public constant ARBITER_WINDOW = 14 days;  // unanswered disputes then go to the provider
     uint16 public constant SLASH_BPS = 2_000;         // 20% of stake
     uint16 public constant HUNTER_SHARE_BPS = 5_000;  // 50% of the slashed amount
 
@@ -187,6 +188,16 @@ contract Verdicts is Ownable2Step, ReentrancyGuard {
             r.state = State.DisputeRejected;
         }
         emit Resolved(resultId, upheld);
+    }
+
+    /// @notice Anyone can close a dispute the arbiter left unanswered, so a stake is never locked forever.
+    function expireDispute(uint256 resultId) external {
+        Result storage r = _result(resultId);
+        if (r.state != State.Disputed) revert WrongState();
+        if (block.timestamp <= r.postedAt + DISPUTE_WINDOW + ARBITER_WINDOW) revert WindowOpen();
+        r.state = State.Cleared;
+        registry.clearFlag(r.provider, r.modelId);
+        emit Resolved(resultId, true);
     }
 
     /// @notice Anyone can execute a slash once the flag stands.

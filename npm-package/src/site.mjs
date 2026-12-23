@@ -36,6 +36,6 @@ export async function verify(id, { site = SITE, hash = null } = {}) {
   if (!/^\d+$/.test(String(id))) throw new Error('epoch must be a number');
   const base = `${site}/data/epochs/${id}`, [set, rawText, results] = await Promise.all([json(`${base}/probes.json`), get(`${base}/raw.jsonl`), json(`${base}/results.json`)]);
   if (!set || rawText == null || !results) throw new Error(`epoch ${id} is not published yet`);
-  if (!hash) { const e = (await status(site).catch(() => null))?.epoch; if (e && String(e.id) === String(id)) hash = e.hash; }
+  if (!hash) { const s = await status(site).catch(() => null); for (const e of [s?.epoch, s?.previous?.epoch]) if (e?.hash && String(e.id) === String(id)) hash = e.hash; }
   return verifyEpoch(id, { set, raw: rawText.split('\n').filter(Boolean).map((l) => JSON.parse(l)), results }, hash);
 }
