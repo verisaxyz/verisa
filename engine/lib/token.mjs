@@ -63,7 +63,8 @@ export async function saveConfig(b) {
     const c = String(b.ca).trim();
     if (c && !isAddress(c)) throw new StudioError('That is not a contract address (0x followed by 40 hex characters).');
     if (c && getAddress(c) !== out.ca) {                                   // a new CA must really be a token on the chain
-      try { await erc20(getAddress(c)).totalSupply(); } catch { throw new StudioError('No token found at that address on Robinhood Chain.'); }
+      try { await tokenRead(() => erc20(getAddress(c)).totalSupply()); }
+      catch (e) { throw NOT_A_TOKEN(e) ? new StudioError('No token found at that address on Robinhood Chain.') : new StudioError('Robinhood Chain did not answer, so the CA could not be checked. Nothing was saved. Try again in a moment.', 503); }
     }
     out.ca = c ? getAddress(c) : '';
   }
@@ -74,6 +75,9 @@ export async function saveConfig(b) {
   }
   for (const [k, label] of [['buy', 'Buy link'], ['chart', 'Chart link'], ['x', 'X link'], ['github', 'GitHub link']])
     if (b[k] !== undefined) out[k] = link(b[k], label);
+  // a buy link that names some other contract would send buyers to the wrong token
+  const named = out.buy.match(/0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/g) || [];
+  if (out.ca && named.length && !named.some(a => a.toLowerCase() === out.ca.toLowerCase())) throw new StudioError('The buy link points to a different contract than the CA. Check both.');
   await write(TOKEN, out); cache = null;
   return out;
 }
@@ -86,6 +90,15 @@ const erc20 = ca => new Contract(ca, ERC20, rpc());
 const TRANSFER = topicId('Transfer(address,address,uint256)');
 const iface = new Interface(ERC20);
 async function retry(fn, n = 4) { for (let i = 0; ; i++) { try { return await fn(); } catch (e) { if (i >= n) throw e; await new Promise(r => setTimeout(r, 1200 * (i + 1))); } } }
+
+// "there is no such token" is an answer; a timeout or a busy node is not, so only the second is tried again
+const NOT_A_TOKEN = e => e?.code === 'BAD_DATA' || e?.code === 'CALL_EXCEPTION';
+async function tokenRead(fn, tries = 4) {
+  for (let i = 1; ; i++) {
+    try { return await Promise.race([fn(), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 6000))]); }
+    catch (e) { if (NOT_A_TOKEN(e) || i >= tries) throw e; await new Promise(r => setTimeout(r, 500 * i)); }
+  }
+}
 
 /** Reads a buyback or burn transaction and returns the token amount it actually moved. */
 async function readTx(ca, hash, kind) {
@@ -127,7 +140,13 @@ export async function removeEntry(id) {
 }
 
 // ---------------------------------------------------------------- public view
-let cache = null, lastSupply = null;
+let cache = null, lastSupply = null, reading = null;
+async function readSupply(ca) {
+  const t = erc20(ca);
+  const [total, dec, ...dead] = await Promise.all([t.totalSupply(), t.decimals().catch(() => 18), ...DEAD.map(a => t.balanceOf(a).catch(() => 0n))]);
+  const burned = dead.reduce((a, x) => a + x, 0n);
+  lastSupply = { ca, supply: { total: formatUnits(total, dec), burnedAtDead: formatUnits(burned, dec), burnedPct: total > 0n ? Number((burned * 1_000_000n) / total) / 10_000 : 0 } };
+}
 const sum = (xs, k) => xs.filter(e => e.kind === k).reduce((a, e) => a + Number(e.amount), 0);
 export async function publicView() {
   if (cache && Date.now() - cache.at < 30_000) return cache.v;
@@ -136,13 +155,10 @@ export async function publicView() {
   const explorer = chainConfig().explorer || 'https://robinhoodchain.blockscout.com';
   let supply = null;
   if (c.ca) {
-    try {
-      const t = erc20(c.ca);
-      const [total, dec, ...dead] = await Promise.all([t.totalSupply(), t.decimals().catch(() => 18), ...DEAD.map(a => t.balanceOf(a).catch(() => 0n))]);
-      const burned = dead.reduce((a, x) => a + x, 0n);
-      supply = { total: formatUnits(total, dec), burnedAtDead: formatUnits(burned, dec), burnedPct: total > 0n ? Number((burned * 1_000_000n) / total) / 10_000 : 0 };
-      lastSupply = { ca: c.ca, supply };
-    } catch { if (lastSupply?.ca === c.ca) supply = lastSupply.supply; }   // a busy RPC keeps the last read
+    // the CA and the buy link never wait for a slow node: after 1.2 s the last known supply is shown instead
+    reading ||= readSupply(c.ca).catch(() => {}).finally(() => { reading = null; });
+    await Promise.race([reading, new Promise(r => setTimeout(r, 1200))]);
+    if (lastSupply?.ca === c.ca) supply = lastSupply.supply;
   }
   const v = {
     live: !!c.ca, ca: c.ca || null, symbol: c.symbol || null,
@@ -155,6 +171,6 @@ export async function publicView() {
       entries: c.entries.slice(0, 30).map(e => ({ kind: e.kind, amount: e.amount, at: e.at, note: e.note, tx: e.tx, url: `${explorer}/tx/${e.tx}` })),
     },
   };
-  cache = { at: Date.now(), v }; return v;
+  cache = { at: c.ca && !supply ? Date.now() - 25_000 : Date.now(), v }; return v;      // supply still missing: look again in 5 s
 }
 export async function status() { return { config: await config(), public: await publicView() }; }

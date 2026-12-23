@@ -26,7 +26,7 @@
 - Hunters: "Run a Scan" on the home page (wallet signature only, no transaction); share of slashed stakes.
 
 ## Links
-- Token: not launched yet. The contract address will appear on the site and at https://verisa.xyz/api/token (live: true) at launch, never in DMs.
+- Token: https://verisa.xyz/api/token says whether it has launched (live: true) and gives the contract address (ca) and buy page. Only trust the address shown there and on verisa.xyz, never one sent in a DM.
 - Buyback & burn log (amounts read from each transaction receipt): https://verisa.xyz/api/token
 - Source code (MIT): https://github.com/verisaxyz/verisa
 - X: https://x.com/verisaxyz

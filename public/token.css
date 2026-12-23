@@ -12,7 +12,6 @@
 .ca-pill .ca-copied{display:none}
 .ca-pill.done .mono:not(.ca-copied){visibility:hidden}
 .ca-pill.done .ca-copied{display:block;position:absolute;inset:0;display:grid;place-items:center}
-@media (max-width:900px){.nav-social .ca-pill.soon .mono:last-child{display:none}}
 @media (max-width:640px){.nav-social .soc{width:30px;height:30px}.nav-social .ca-pill{height:30px;padding:0 10px}}
 
 .bb{padding:72px 24px;background:#2f2721;color:#f4ecde}
@@ -34,3 +33,35 @@
 .nav-right{display:flex;align-items:center;gap:12px}
 @media (max-width:1180px){.nav-links{gap:22px}}
 @media (max-width:640px){.nav-right .btn{display:none}}
+
+/* buy button in the nav */
+.buy-pill{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 16px;border-radius:999px;background:var(--gold);color:#14211d;font-size:13px;font-weight:600;white-space:nowrap;transition:filter .2s}
+.buy-pill:hover{filter:brightness(1.1)}
+.token-buy .js-nav-cta{display:none}
+@media (max-width:640px){.buy-pill{height:36px;padding:0 14px}.buy-pill span,.token-buy .nav-social .soc,.token-buy .ca-pill.live .mono:nth-child(2){display:none}}
+
+/* token section */
+.tok{padding:96px 24px;background:#10201b;color:#e3ece7}
+.tok[hidden]{display:none}
+.tok-inner{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.25fr 1fr;gap:40px 72px;align-items:start}
+.tok-inner>*{min-width:0}
+.tok .h2{margin:12px 0 0}
+.tok .h2 em{color:var(--gold)}
+.tok-lead{margin:18px 0 0;max-width:54ch;line-height:1.6;opacity:.85}
+.tok-lead a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.tok-soon{align-items:end}
+.tok-k{margin:30px 0 8px;opacity:.7}
+.tok-ca{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:16px 18px;border-radius:14px;border:1px solid rgba(217,183,101,.45);background:rgba(0,0,0,.25);color:inherit;font-size:14px;letter-spacing:0;text-transform:none;text-align:left;cursor:pointer;user-select:text}
+.tok-ca:hover{border-color:var(--gold)}
+.tok-ca span{overflow-wrap:anywhere;line-height:1.5}
+.tok-copy{flex:none;color:var(--gold);font-weight:600}
+.tok-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.tok-warn{margin-top:18px;opacity:.75;line-height:1.6}
+.tok-steps{list-style:none;counter-reset:s;margin:0;padding:0}
+.tok-steps li{counter-increment:s;position:relative;padding:18px 0 18px 44px;border-top:1px solid rgba(227,236,231,.14)}
+.tok-steps li:not(.tok-fact)::before{content:counter(s);position:absolute;left:0;top:18px;color:var(--gold);font-weight:600}
+.tok-steps b,.tok-steps li>span{display:block}
+.tok-steps li>span{margin-top:4px;opacity:.75;line-height:1.55}
+.tok-net{margin-top:12px;padding:10px 16px;border-radius:999px;border:1px solid rgba(227,236,231,.3);background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.tok-net:hover{background:rgba(227,236,231,.08)}
+@media (max-width:820px){.tok{padding:72px 20px}.tok-inner{grid-template-columns:1fr}.tok-cta .btn-gold{flex:1 1 100%;justify-content:center}}

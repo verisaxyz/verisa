@@ -124,7 +124,7 @@ async function api(path, body) {
 }
 
 $('.js-connect').addEventListener('click', async () => {
-  if (!window.ethereum) return hmsg('No wallet found. Install a browser wallet first.', true);
+  if (!window.ethereum) return hmsg(matchMedia('(pointer:coarse)').matches ? 'No wallet found here. Open verisa.xyz inside your wallet app\u2019s browser.' : 'No wallet found. Install a browser wallet first.', true);
   try {
     const [a] = await window.ethereum.request({ method: 'eth_requestAccounts' });
     hunt.addr = a;
