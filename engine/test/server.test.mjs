@@ -34,7 +34,7 @@ test('private data is never served; unknown pages are 404', async () => {
   for (const x of ['/data/epochs/current.json', '/data/../epochs/current.json', '/data/%2e%2e/epochs/current.json', '/data/..%2fepochs/current.json', '/server.mjs', '/.env', '/../data/epochs/current.json']) { const r = await raw(x); assert.equal(r.status, 404, x); assert.ok(!r.body.includes('SECRET-SEED')); }
 });
 test('pages carry a policy that allows exactly their own scripts', async () => {
-  for (const x of ['/', '/providers.html', '/result.html', '/studio.html']) {
+  for (const x of ['/', '/providers.html', '/result.html']) {
     const r = await raw(x), csp = r.headers['content-security-policy'];
     assert.ok(csp.includes("frame-ancestors 'none'") && !/script-src[^;]*unsafe/.test(csp));
     for (const m of r.body.replace(/\r\n/g, '\n').matchAll(/<script type="module">([\s\S]*?)<\/script>/g)) assert.ok(csp.includes(createHash('sha256').update(m[1]).digest('base64')), x);

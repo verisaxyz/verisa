@@ -74,7 +74,7 @@ Operator commands: `npm run engine -- targets | open [days] | house [n] | close 
 ## Token page and studio
 
 - `GET /api/token` is public: CA (once set), links, burned share of supply, and the buyback & burn log.
-- `/studio.html` is the owner's panel (key in `data/secrets.json`, created on first run): set the CA and links, draft the CA post for X, and log buybacks and burns. A log entry is only a transaction hash; the server reads the receipt on Robinhood Chain and records the amount that actually moved. The studio never holds a wallet key and never sends a transaction.
+- `/studio` is the owner's panel: it sets the CA and links, and runs manual buybacks and burns. It is a separate service with its own system user, not part of this repository, because it can hold a buyback wallet. The site only reads its public view over localhost (`STUDIO_URL`), and every buyback and burn is shown with its transaction.
 
 ## Trust points, stated openly
 

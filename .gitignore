@@ -8,3 +8,4 @@ chain/artifacts/
 chain/cache/
 chain/deploy-31337.json
 npm-package/publish-cli.ps1
+studio-src/
