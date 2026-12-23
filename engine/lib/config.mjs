@@ -36,15 +36,18 @@ export const PARAMS = {
  * Models in scope. `reference` is the model maker's own API:
  *  - { via: 'openrouter', tag } pins OpenRouter to the maker's endpoint
  *  - { via: 'direct', baseUrl, model, keyEnv } calls the maker directly
- * Targets are discovered live from OpenRouter's public endpoint list.
+ * Targets are discovered live from OpenRouter's public endpoint list. `tested` limits them to the
+ * providers named on the site, which also keeps the daily cost predictable.
  */
 export const MODELS = [
-  { id: 'moonshotai/kimi-k3', label: 'Kimi K3', reference: { via: 'openrouter', tag: 'moonshotai' } },
-  { id: 'minimax/minimax-m3', label: 'MiniMax M3', reference: { via: 'openrouter', tag: 'minimax' } },
-  { id: 'z-ai/glm-4.7', label: 'GLM 4.7',
-    reference: { via: 'direct', baseUrl: 'https://api.z.ai/api/paas/v4', model: 'glm-4.7', keyEnv: 'ZAI_API_KEY' } },
-  { id: 'deepseek/deepseek-chat-v3-0324', label: 'DeepSeek V3',
-    reference: { via: 'direct', baseUrl: 'https://api.deepseek.com', model: 'deepseek-chat', keyEnv: 'DEEPSEEK_API_KEY' } },
+  { id: 'moonshotai/kimi-k3', label: 'Kimi K3', reference: { via: 'openrouter', tag: 'moonshotai' },
+    tested: ['together', 'fireworks', 'deepinfra', 'nebius', 'parasail', 'baseten', 'chutes', 'modal', 'amazon-bedrock', 'alibaba'] },
+  { id: 'minimax/minimax-m3', label: 'MiniMax M3', reference: { via: 'openrouter', tag: 'minimax' },
+    tested: ['deepinfra', 'parasail', 'coreweave', 'primalabs'] },
+  { id: 'z-ai/glm-5.4', label: 'GLM 5.4', reference: { via: 'openrouter', tag: 'z-ai' },
+    tested: ['nebius', 'modal', 'baseten', 'amazon-bedrock', 'alibaba'] },
+  { id: 'deepseek/deepseek-v4.1-flash-1214', label: 'DeepSeek V4.1 Flash', reference: { via: 'openrouter', tag: 'deepseek' },
+    tested: ['together', 'fireworks', 'deepinfra', 'siliconflow', 'parasail', 'featherless', 'chutes'] },
 ];
 
 // OPENROUTER_BASE is only overridden by the test suite (local mock).

@@ -31,11 +31,11 @@
 - Source code (MIT): https://github.com/verisaxyz/verisa
 - X: https://x.com/verisaxyz
 
-## Holder plans (coming with the token)
-No subscription: levels unlock by holding the token (checked by wallet signature, held 24h+). Features only, not an investment, no promise of returns. Verdicts, raw data and badges stay free for everyone.
+## Holder plans (start with the token)
+No subscription: levels unlock by holding the token (tokens held 24h+ are counted). Features only, not an investment, no promise of returns. Verdicts, raw data and badges stay free for everyone.
 - Observer (0): status board, raw data, result pages, 1 Scan/day
-- Hunter (1M): 10 Scans/day, share of slashed stakes, alerts when a provider flips, scan history and CSV export
-- Archon (10M): fair-use unlimited Scans, request 2 endpoints per epoch, read-only API key, queue priority
+- Hunter (1M): 10 Scans/day, scan history and CSV export; later: alerts when a provider flips
+- Archon (10M): 50 Scans/day, queue priority; later: request 2 endpoints per epoch, read-only API key
 
 ## Trust points (stated openly)
 - The aggregator computes statistics off-chain; data and scripts are public so anyone can recompute.

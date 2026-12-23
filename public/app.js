@@ -130,11 +130,27 @@ $('.js-connect').addEventListener('click', async () => {
     $('.js-connect').textContent = short(a);
     huntState();
     hmsg(statusCache?.scanOpen ? `Connected ${short(a)}. Ready to Scan.` : `Connected ${short(a)}. Scan opens with the next epoch.`);
+    $('.js-history').hidden = false;
+    fetch(`/api/level/${a}`).then(r => r.json()).then(l => { if (l.label && hunt.addr === a) hmsg(`Connected ${short(a)}. ${l.level === 'open' ? '' : `Level ${l.label}: `}${l.scansPerDay} Scan${l.scansPerDay === 1 ? '' : 's'} a day. ${l.note || ''}${statusCache?.scanOpen ? '' : ' Scan opens with the next epoch.'}`); }).catch(() => {});
     const c = await fetch(`/api/claims/${a}`).then(r => r.json()).catch(() => ({ claims: [] }));
     hunt.claims = c.claims || [];
     $('.js-claim').hidden = !hunt.claims.length;
     if (hunt.claims.length) $('.js-claim').textContent = `Claim (${hunt.claims.length} epoch${hunt.claims.length > 1 ? 's' : ''})`;
   } catch (e) { hmsg(e.message || 'Wallet connection cancelled.', true); }
+});
+
+$('.js-history').addEventListener('click', async () => {
+  try {
+    hmsg('Sign to see your own scans (free, no transaction)…');
+    const { message } = await api('/api/me/challenge', { address: hunt.addr });
+    const signature = await window.ethereum.request({ method: 'personal_sign', params: [message, hunt.addr] });
+    const me = await api('/api/me', { address: hunt.addr, signature });
+    if (!me.scans.length) return hmsg(`No scans yet. ${me.scansPerDay - me.usedToday} left today.`);
+    const cols = ['at', 'epoch', 'model', 'endpoint', 'probes', 'valid'], cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const url = URL.createObjectURL(new Blob([[cols.join(','), ...me.scans.map(s => cols.map(c => cell(s[c])).join(','))].join('\n')], { type: 'text/csv' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'verisa-scans.csv' }); a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+    hmsg(`${me.scans.length} scan${me.scans.length === 1 ? '' : 's'} saved as CSV. ${Math.max(0, me.scansPerDay - me.usedToday)} left today.`);
+  } catch (e) { hmsg(e.message || 'Could not load your scans.', true); }
 });
 
 $('.js-scan').addEventListener('click', async () => {

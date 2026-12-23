@@ -42,6 +42,7 @@ export async function snapshotTargets({ onlyValidated = false } = {}) {
     const perProvider = new Map();
     for (const e of eps) {
       if (refTag && (e.tag === refTag || e.tag.startsWith(`${refTag}/`))) continue;
+      if (m.tested && !all && !m.tested.includes(e.tag.split('/')[0])) continue;
       if (all) { out.push({ model: m.id, label: m.label, ...e }); continue; }
       // one endpoint per provider by default: the plainest tag (fewest path parts, then shortest)
       const k = e.provider, cur = perProvider.get(k);

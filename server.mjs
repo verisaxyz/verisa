@@ -9,11 +9,13 @@ import { loadEnv, ROOT, DATA, PARAMS, MODELS, chainConfig } from './engine/lib/c
 loadEnv();
 const E = await import('./engine/lib/epoch.mjs');
 const T = await import('./engine/lib/token.mjs');
+const L = await import('./engine/lib/levels.mjs');
 
 const PUB = join(ROOT, 'public');
 const PUBLIC_DATA = join(DATA, 'public');           // only published epoch data is ever served
 const WAITLIST = join(DATA, 'waitlist.json');
 const SCANS = join(DATA, 'scans.json');
+const SCAN_LOG = join(DATA, 'scan-log.json');   // hunter address → their own scans, shown only to that wallet
 const PORT = Number(process.env.PORT || 5995);
 const HOST = process.env.HOST || '127.0.0.1';
 
@@ -49,6 +51,28 @@ const ADDR = /^0x[0-9a-fA-F]{40}$/;
 const challenges = new Map();
 const scanMessage = (addr, nonce, epoch) => `Verisa Scan\n\nI ask Verisa to run my assigned probes for epoch ${epoch}.\nThis is not a transaction and costs nothing.\n\nAddress: ${addr}\nNonce: ${nonce}`;
 let scanBusy = 0;
+const historyMessage = (addr, nonce) => `Verisa scan history\n\nShow me my own scans.\nThis is not a transaction and costs nothing.\n\nAddress: ${addr}\nNonce: ${nonce}`;
+const histories = new Map();
+const today = () => new Date().toISOString().slice(0, 10);
+const levelNow = async addr => L.levelOf((await T.config()).ca, addr);
+
+/** POST /api/me/challenge {address} → message · POST /api/me {address, signature} → level, today's use, own scans */
+async function handleMe(req, res, path) {
+  let body; try { body = JSON.parse(await readBody(req)); } catch { return send(res, 400, { error: 'Invalid request.' }); }
+  if (!ADDR.test(body.address || '')) return send(res, 422, { error: 'Invalid address.' });
+  const addr = getAddress(body.address);
+  if (path === '/api/me/challenge') {
+    if (histories.size > 5000) histories.clear();
+    const nonce = randomBytes(12).toString('hex'); histories.set(addr, { nonce, exp: Date.now() + 5 * 60_000 });
+    return send(res, 200, { message: historyMessage(addr, nonce) });
+  }
+  const c = histories.get(addr); histories.delete(addr);
+  if (!c || c.exp < Date.now()) return send(res, 400, { error: 'Challenge expired. Try again.' });
+  let signer; try { signer = verifyMessage(historyMessage(addr, c.nonce), body.signature || ''); } catch { signer = null; }
+  if (signer !== addr) return send(res, 401, { error: 'Signature does not match the address.' });
+  const used = (await readJson(SCANS, {}))[`${today()}:${addr}`] || 0;
+  return send(res, 200, { address: addr, ...(await levelNow(addr)), usedToday: used, scans: (await readJson(SCAN_LOG, {}))[addr] || [] });
+}
 
 async function handleScan(req, res, path) {
   let body; try { body = JSON.parse(await readBody(req)); } catch { return send(res, 400, { error: 'Invalid request.' }); }
@@ -69,15 +93,20 @@ async function handleScan(req, res, path) {
   let signer; try { signer = verifyMessage(scanMessage(addr, c.nonce, c.epoch), body.signature || ''); } catch { signer = null; }
   if (signer !== addr) return send(res, 401, { error: 'Signature does not match the address.' });
 
-  const day = new Date().toISOString().slice(0, 10);
+  const lvl = await levelNow(addr);
   const scans = await readJson(SCANS, {});
-  const k = `${day}:${addr}`;
-  if ((scans[k] || 0) >= PARAMS.scansPerDay) return send(res, 429, { error: `Daily limit reached (${PARAMS.scansPerDay} scans).` });
-  if (scanBusy >= 2) return send(res, 503, { error: 'Busy. Try again in a minute.' });
+  const k = `${today()}:${addr}`;
+  if ((scans[k] || 0) >= lvl.scansPerDay) return send(res, 429, { error: `Daily limit reached (${lvl.scansPerDay} scan${lvl.scansPerDay === 1 ? '' : 's'} at level ${lvl.label}).` });
+  if (scanBusy >= (lvl.priority ? 4 : 2)) return send(res, 503, { error: 'Busy. Try again in a minute.' });
   scans[k] = (scans[k] || 0) + 1; await writeJson(SCANS, scans);
 
   scanBusy++;
-  try { return send(res, 200, { ok: true, ...(await E.scan(addr.toLowerCase())) }); }
+  try {
+    const done = await E.scan(addr.toLowerCase());
+    const all = await readJson(SCAN_LOG, {});
+    all[addr] = [{ at: new Date().toISOString(), ...done }, ...(all[addr] || [])].slice(0, 1000); await writeJson(SCAN_LOG, all);
+    return send(res, 200, { ok: true, level: lvl.label, left: lvl.scansPerDay - scans[k], ...done });
+  }
   catch (e) { return send(res, 500, { error: e.message }); }
   finally { scanBusy--; }
 }
@@ -210,6 +239,11 @@ const server = http.createServer(async (req, res) => {
     }
     if (path === '/api/proof') return handleProof(res);
     if ((path === '/api/scan' || path === '/api/scan/challenge') && req.method === 'POST') return handleScan(req, res, path);
+    if ((path === '/api/me' || path === '/api/me/challenge') && req.method === 'POST') return handleMe(req, res, path);
+    if (path.startsWith('/api/level/')) {
+      const a = path.split('/').pop(); if (!ADDR.test(a)) return send(res, 422, { error: 'Invalid address.' });
+      return send(res, 200, await levelNow(a));
+    }
     if (path.startsWith('/api/claims/')) return handleClaims(res, path.split('/').pop());
     if (path === '/api/stats') return send(res, 200, { waitlist: (await readJson(WAITLIST, [])).length });
     if (path === '/api/waitlist' && req.method === 'POST') {
