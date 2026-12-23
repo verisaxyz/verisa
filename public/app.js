@@ -6,7 +6,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 /* ---------- nav: solid after the hero ---------- */
 const nav = $('#nav');
-function navState() { nav.classList.toggle('solid', scrollY > innerHeight * 0.6); }
+function navState() { nav.classList.toggle('solid', scrollY > 24); }
 
 /* ---------- reveal on scroll ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => {

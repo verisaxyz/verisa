@@ -99,3 +99,12 @@
 .proof-strip a:hover{text-decoration-color:#d9b765}
 .proof-strip span{color:rgba(230,237,233,.7)}
 .proof-strip code{background:rgba(230,237,233,.1);color:#f3e2b3;font-size:11.5px}
+/* short laptop screens: keep the hero text clear of the fixed menu */
+@media (max-height:800px) and (min-width:900px){
+  .hero{padding-top:92px;padding-bottom:64px}
+  .hero-coin{width:104px;margin:0 0 -10px}
+  .hero-title{font-size:clamp(46px,min(7.2vw,11.5vh),112px)}
+  .hero-sub{margin:12px 0 18px;max-width:none}
+  .hero-logos{margin-top:18px}
+}
+@media (min-height:801px) and (min-width:900px){.hero{padding-bottom:116px}}
