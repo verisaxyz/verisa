@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { keccak256, toUtf8Bytes } from 'ethers';
 
-export const GENERATOR_VERSION = 'kyron-probes/1';
+export const GENERATOR_VERSION = 'verisa-probes/1';
 
 function rng(seedStr) {
   let h = createHash('sha256').update(seedStr).digest().readUInt32LE(0) || 1;

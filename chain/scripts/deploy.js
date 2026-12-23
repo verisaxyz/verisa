@@ -1,4 +1,4 @@
-// Deploy Kyron to Robinhood Chain.
+// Deploy Verisa to Robinhood Chain.
 // The deployer key is created by the user in their own terminal and passed as an env var.
 // Never commit it, never paste it into chat.
 //

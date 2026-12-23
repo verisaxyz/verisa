@@ -6,7 +6,7 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {Ownable2Step, Ownable} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
-/// @title Kyron ProviderRegistry
+/// @title Verisa ProviderRegistry
 /// @notice Providers stake USDG per (provider, model) and get a public badge.
 ///         Status changes and slashing can only come from the Verdicts contract.
 contract ProviderRegistry is Ownable2Step, ReentrancyGuard {

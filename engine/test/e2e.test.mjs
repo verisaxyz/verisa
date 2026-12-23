@@ -12,10 +12,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const CHAIN = join(ROOT, 'chain');
 const PORT_RPC = 8599, PORT_MOCK = 8598;
-const tmp = mkdtempSync(join(tmpdir(), 'kyron-e2e-'));
+const tmp = mkdtempSync(join(tmpdir(), 'verisa-e2e-'));
 const DEPLOY_FILE = join(CHAIN, 'deploy-31337.json');
 
-process.env.KYRON_DATA = tmp;
+process.env.VERISA_DATA = tmp;
 process.env.OPENROUTER_BASE = `http://127.0.0.1:${PORT_MOCK}`;
 process.env.OPENROUTER_API_KEY = 'test-only';
 process.env.CHAIN_ID = '31337';
@@ -43,7 +43,7 @@ const mock = http.createServer((req, res) => {
 let node;
 test.before(async () => {
   await new Promise(r => mock.listen(PORT_MOCK, '127.0.0.1', r));
-  node = spawn(join(CHAIN, 'node_modules/.bin/hardhat'), ['node', '--port', String(PORT_RPC)], { cwd: CHAIN, stdio: ['ignore', 'pipe', 'pipe'] });
+  node = spawn(process.execPath, [join(CHAIN, 'node_modules/hardhat/internal/cli/bootstrap.js'), 'node', '--port', String(PORT_RPC)], { cwd: CHAIN, stdio: ['ignore', 'pipe', 'pipe'] });
   await new Promise((ok, bad) => {
     const t = setTimeout(() => bad(new Error('hardhat node did not start')), 60_000);
     node.stdout.on('data', d => { if (String(d).includes('Started HTTP')) { clearTimeout(t); ok(); } });

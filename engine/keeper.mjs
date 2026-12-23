@@ -4,7 +4,7 @@
 //   - epoch open and past revealAfter       → close it (aggregate, post, reveal, publish)
 //   - epoch open                            → small operator coverage run (house), throttled
 //   - always                                → settle flagged results (slash after 24h / rejected dispute), hunter roots
-// Run under systemd (deploy/kyron-keeper.service). Requires OPENROUTER_API_KEY.
+// Run under systemd (deploy/verisa-keeper.service). Requires OPENROUTER_API_KEY.
 import { loadEnv } from './lib/config.mjs';
 loadEnv();
 const E = await import('./lib/epoch.mjs');
@@ -34,7 +34,8 @@ async function cycle() {
   if (cur?.state === 'open' && now >= cur.revealAfter) { await E.closeEpoch(); return; }
   if ((!cur || cur.state === 'closed') && AUTO_OPEN) {
     if (!(await validated())) { console.log('[keeper] detector not validated yet: run `npm run engine -- validate 40`; not opening an epoch'); return; }
-    await E.openEpoch(); return;
+    await E.openEpoch();
+    await E.houseRun(HOUSE_PER_CYCLE); return; // first answers right away, not one cycle later
   }
   if (cur?.state === 'open') await E.houseRun(HOUSE_PER_CYCLE);
 }

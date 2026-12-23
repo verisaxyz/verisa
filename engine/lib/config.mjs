@@ -1,12 +1,12 @@
 // Verisa engine configuration. Secrets come only from environment variables
-// (loaded from kyron/.env by loadEnv). Nothing here holds a key.
+// (loaded from verisa/.env by loadEnv). Nothing here holds a key.
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-// KYRON_DATA is only overridden by the test suite (temp dir), so tests never touch real data.
-export const DATA = process.env.KYRON_DATA || join(ROOT, 'data');
+// VERISA_DATA is only overridden by the test suite (temp dir), so tests never touch real data.
+export const DATA = process.env.VERISA_DATA || join(ROOT, 'data');
 
 /** Minimal .env loader (KEY=VALUE lines). Never prints values. */
 export function loadEnv(file = join(ROOT, '.env')) {

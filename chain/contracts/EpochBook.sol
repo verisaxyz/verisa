@@ -3,7 +3,7 @@ pragma solidity 0.8.24;
 
 import {Ownable2Step, Ownable} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 
-/// @title Kyron EpochBook
+/// @title Verisa EpochBook
 /// @notice Locks the hash of each epoch's probe set before testing, and records
 ///         where the set is published after the epoch. Content is checked off-chain
 ///         by anyone: keccak256(file at uri) must equal probeSetHash.

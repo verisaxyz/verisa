@@ -1,7 +1,7 @@
 // OpenAI-compatible chat calls: OpenRouter (provider pinned, no fallback) or a maker's direct API.
 import { OPENROUTER, PARAMS } from './config.mjs';
 
-const UA = 'kyron-engine/1';
+const UA = 'verisa-engine/1';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 

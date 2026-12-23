@@ -1,4 +1,4 @@
-# Kyron contracts
+# Verisa contracts
 
 Solidity 0.8.24, Hardhat. Target: Robinhood Chain mainnet (4663). Stake token: USDG `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168` (6 decimals).
 

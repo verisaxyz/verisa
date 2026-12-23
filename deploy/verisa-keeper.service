@@ -1,0 +1,20 @@
+[Unit]
+Description=Verisa keeper: validates the detector once, then opens, runs and closes epochs
+After=network-online.target
+[Service]
+User=verisa
+WorkingDirectory=/opt/verisa/app
+EnvironmentFile=/opt/verisa/.env
+Environment=NODE_ENV=production VERISA_DATA=/opt/verisa/data PUBLIC_BASE_URL=https://verisa.xyz
+ExecStartPre=/bin/sh -c 'test -s /opt/verisa/data/validation.json || exec /usr/bin/node engine/cli.mjs validate 40'
+ExecStart=/usr/bin/node engine/keeper.mjs
+TimeoutStartSec=infinity
+Restart=always
+RestartSec=300
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/verisa/data
+[Install]
+WantedBy=multi-user.target

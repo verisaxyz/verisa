@@ -120,7 +120,7 @@ button,input{font:inherit;color:inherit}
 .stamp{width:min(100%,230px);height:auto;filter:drop-shadow(0 22px 26px rgba(12,32,27,.25));transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .s-a{transform:rotate(-4deg)}.s-b{transform:rotate(3deg)}.s-c{transform:rotate(-2deg)}
 .era:hover .stamp{transform:rotate(0) translateY(-6px)}
-.era-kyron{background:linear-gradient(90deg,rgba(184,202,214,0),rgba(184,202,214,.35))}
+.era-verisa{background:linear-gradient(90deg,rgba(184,202,214,0),rgba(184,202,214,.35))}
 .era-coin{width:min(70%,220px);filter:drop-shadow(0 30px 34px rgba(12,32,27,.35));animation:coin 7s ease-in-out infinite}
 
 /* ---------------- 4. the coin ---------------- */

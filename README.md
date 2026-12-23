@@ -6,6 +6,15 @@ The same prompts go to a provider's endpoint and to the model maker's own API. T
 
 Live: **https://verisa.xyz** · status board, raw data, on-chain links · machine-readable summary at [`/llms.txt`](https://verisa.xyz/llms.txt)
 
+## Test an endpoint yourself
+
+```
+npm install -g verisa
+verisa check --model <id> --url <provider base URL> --ref-url <maker base URL>
+```
+
+Runs on your own keys, with the same maths. Source in [`npm-package`](npm-package), package on [npm](https://www.npmjs.com/package/verisa).
+
 ## How a verdict is made
 
 - **Probes.** Every epoch uses a fresh probe set (maths, code output, strict JSON, logic, counting, facts) generated from a secret seed. The set's hash is committed on-chain when the epoch opens; the set itself is revealed at close, so nobody can change the test afterwards.
@@ -35,6 +44,8 @@ engine/
   validate.mjs    detector check before any model is listed
   test/           unit + end-to-end (local chain + mock API)
 chain/            Solidity contracts, Hardhat tests, deploy script
+npm-package/      the `verisa` CLI and library on npm
+deploy/           keeper service and activation script
 ```
 
 ## Run it

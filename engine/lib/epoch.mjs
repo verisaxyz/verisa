@@ -13,7 +13,7 @@ import { budgetLeft } from './budget.mjs';
 import { connect, modelKey, providerAddress, independentAddress, registryMap } from './chain.mjs';
 
 const nowSec = () => Math.floor(Date.now() / 1000);
-const log = (...a) => console.log('[kyron]', ...a);
+const log = (...a) => console.log('[verisa]', ...a);
 
 export async function currentEpoch() {
   return readJson(P.current());
@@ -38,7 +38,7 @@ export async function snapshotTargets({ onlyValidated = false } = {}) {
     try { eps = await listEndpoints(m.id); } catch (e) { log(`skip ${m.id}: ${e.message}`); continue; }
     const refTag = m.reference.via === 'openrouter' ? m.reference.tag : null;
     if (m.reference.via === 'direct' && !process.env[m.reference.keyEnv]) continue; // no reference key → cannot test
-    const all = process.env.KYRON_ALL_VARIANTS === '1';
+    const all = process.env.VERISA_ALL_VARIANTS === '1';
     const perProvider = new Map();
     for (const e of eps) {
       if (refTag && (e.tag === refTag || e.tag.startsWith(`${refTag}/`))) continue;

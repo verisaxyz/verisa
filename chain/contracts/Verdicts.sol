@@ -9,7 +9,7 @@ import {MerkleProof} from "@openzeppelin/contracts/utils/cryptography/MerkleProo
 import {ProviderRegistry} from "./ProviderRegistry.sol";
 import {EpochBook} from "./EpochBook.sol";
 
-/// @title Kyron Verdicts
+/// @title Verisa Verdicts
 /// @notice The aggregator posts one result per (epoch, provider, model). A flagged
 ///         registered provider may dispute within 24h; the arbiter resolves. If the
 ///         flag stands, anyone can trigger the slash: 20% of stake, half to that

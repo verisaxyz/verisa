@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { PARAMS } from './config.mjs';
 
-export const STATS_VERSION = 'kyron-stats/3';
+export const STATS_VERSION = 'verisa-stats/3';
 
 export function normalize(s) {
   return String(s ?? '')
@@ -55,7 +55,7 @@ function seeded(seedStr) {
 }
 
 /** one-sided paired sign-flip permutation test: H1 mean(d) > 0 */
-export function permutationP(d, iters = PARAMS.permutations, seed = 'kyron') {
+export function permutationP(d, iters = PARAMS.permutations, seed = 'verisa') {
   const n = d.length; if (!n) return 1;
   const obs = d.reduce((s, x) => s + x, 0) / n;
   const r = seeded(`${STATS_VERSION}:${seed}`);
@@ -89,7 +89,7 @@ export function embed(text) {
  * Under H0 (same model) target and reference answers are exchangeable per probe, so the null is
  * built by randomly swapping each pair (sign flips).
  */
-export function embeddingP(pairs, iters = 4000, seed = 'kyron') {
+export function embeddingP(pairs, iters = 4000, seed = 'verisa') {
   const n = pairs.length; if (!n) return { p: 1, stat: 0 };
   const D = pairs.map(([a, b]) => { const x = embed(a), y = embed(b); const d = new Float64Array(EMBED_DIM); for (let i = 0; i < EMBED_DIM; i++) d[i] = x[i] - y[i]; return d; });
   const stat = signs => { const m = new Float64Array(EMBED_DIM); for (let k = 0; k < n; k++) { const s = signs ? signs[k] : 1, d = D[k]; for (let i = 0; i < EMBED_DIM; i++) m[i] += s * d[i]; } let q = 0; for (let i = 0; i < EMBED_DIM; i++) q += (m[i] / n) ** 2; return q; };
@@ -107,7 +107,7 @@ const isRight = (text, expected) => expected != null && normalize(text) === norm
  * rows: [{ probeId, expected, target:{text,logprobs,hunter}, ref1:{text,logprobs}, ref2:{text,logprobs} }]
  * Only rows where all three calls succeeded are used.
  */
-export function evaluate(rows, { seed = 'kyron' } = {}) {
+export function evaluate(rows, { seed = 'verisa' } = {}) {
   const ok = rows.filter(r => r.target?.text != null && r.ref1?.text != null && r.ref2?.text != null);
   const d = [], gaps = [];
   let exactTR = 0, exactRR = 0, rightT = 0, rightR = 0, withExp = 0;

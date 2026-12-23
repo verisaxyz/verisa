@@ -1,5 +1,5 @@
 // Verisa — web + API.
-// Run: node server.mjs   (PORT env, default 5995; reads kyron/.env)
+// Run: node server.mjs   (PORT env, default 5995; reads verisa/.env)
 import http from 'node:http';
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';

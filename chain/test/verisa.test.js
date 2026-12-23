@@ -39,7 +39,7 @@ async function openEpoch(book, aggregator) {
 }
 
 // Status enum: 0 None, 1 Passing, 2 Flagged, 3 Slashed
-describe("Kyron contracts", function () {
+describe("Verisa contracts", function () {
   it("happy path: register, pass an epoch, badge shows Passing, reveal probe set", async () => {
     const { registry, book, verdicts, aggregator, provider } = await deploy();
     await registry.connect(provider).register(MODEL, "https://api.example-provider.test/v1", U(600));

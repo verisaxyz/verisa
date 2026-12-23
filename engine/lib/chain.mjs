@@ -1,5 +1,5 @@
 // On-chain side. Reads ABIs from chain/artifacts. The aggregator key is read from
-// AGGREGATOR_KEY in kyron/.env (created by the user; never printed).
+// AGGREGATOR_KEY in verisa/.env (created by the user; never printed).
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { JsonRpcProvider, Wallet, Contract, id as hashId } from 'ethers';
@@ -55,7 +55,7 @@ export function providerAddress(map, modelId, tag) {
 /** Unregistered endpoints are posted under a deterministic placeholder address derived from the tag,
  *  so the history is auditable without anyone owning that address. */
 export function independentAddress(tag) {
-  return '0x' + hashId(`kyron:independent:${tag}`).slice(26);
+  return '0x' + hashId(`verisa:independent:${tag}`).slice(26);
 }
 
 /**

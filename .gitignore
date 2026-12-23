@@ -7,4 +7,4 @@ chain/node_modules/
 chain/artifacts/
 chain/cache/
 chain/deploy-31337.json
-brand/_backup-kyrone/
+npm-package/publish-cli.ps1

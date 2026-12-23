@@ -32,7 +32,7 @@ html{color-scheme:dark}
 .v-scan .q span{color:var(--on-deep)}
 .t1{color:#14211d}
 .t2{background:#5f8f80;color:#0b1412}
-.era-kyron{background:linear-gradient(90deg,rgba(95,143,128,0),rgba(95,143,128,.14))}
+.era-verisa{background:linear-gradient(90deg,rgba(95,143,128,0),rgba(95,143,128,.14))}
 
 /* big step numbers: faint watermark */
 .era .num,.step-text .num{color:rgba(227,236,231,.08)}
