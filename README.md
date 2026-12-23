@@ -28,7 +28,7 @@ Runs on your own keys, with the same maths. Source in [`npm-package`](npm-packag
 ## How a verdict is made
 
 - **Probes.** Every epoch uses a fresh probe set (maths, code output, strict JSON, logic, counting, facts) generated from a secret seed. The set's hash is published when the epoch opens (and committed on-chain once the contracts are live); the set itself is revealed at close, so nobody can change the test afterwards.
-- **Calls.** Each probe goes to the target endpoint and twice to the maker's reference API, at the same time. `temperature 0`, `top_p 1`, fixed `max_tokens`. OpenRouter calls pin the provider with `allow_fallbacks: false`. Access is bought the normal way, like any user.
+- **Calls.** Each probe goes to the target endpoint and twice to the maker's reference API, at the same time. Background runs ask every endpoint of a model at that same moment, so they share the two reference answers (marked `shared` in the raw data). `temperature 0`, `top_p 1`, fixed `max_tokens`. OpenRouter calls pin the provider with `allow_fallbacks: false`. Access is bought the normal way, like any user.
 - **Test 1, similarity.** Exact match, first-8-token agreement and character 3-gram cosine. Gap = sim(ref, ref) − sim(target, ref). One-sided paired sign-flip permutation, 20 000 rounds, seeded.
 - **Test 2, embeddings.** Deterministic hashed n-gram embedding (256 dims), linear-kernel MMD on paired answers, sign-flip permutation, 4 000 rounds.
 - **Decision.** Combined p = Bonferroni (2 × min).

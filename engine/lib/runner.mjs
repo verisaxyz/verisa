@@ -53,6 +53,28 @@ export async function runBatch({ epochId, modelId, target, probes, hunter = 'hou
   return records;
 }
 
+/**
+ * One probe, every endpoint of a model at the same moment, against one shared pair of official answers.
+ * Each endpoint still gets its own complete target/ref1/ref2 rows, so its verdict and data root stand alone.
+ * The official answers are paid for once: copies carry `shared: true` and no cost.
+ */
+export async function runShared({ epochId, modelId, targets, probe, hunter = 'house' }) {
+  const model = modelById(modelId), runId = randomUUID(), ts = new Date().toISOString();
+  const refTag = model.reference.via === 'openrouter' ? model.reference.tag : `direct:${model.reference.baseUrl}`;
+  const [r1, r2, ...ts_] = await Promise.all([
+    callRef(model, probe.prompt), callRef(model, probe.prompt),
+    ...targets.map(t => viaOpenRouter(model.id, t.tag, probe.prompt, { logprobs: t.logprobs, seed: t.seed })),
+  ]);
+  const copy = (r, i) => (i === 0 ? r : { ...r, shared: true, usage: r.usage ? { ...r.usage, cost: 0 } : null });
+  const records = targets.flatMap((t, i) => {
+    const base = { epoch: epochId, runId, model: model.id, target: t.tag, probeId: probe.id, hunter, ts };
+    return [{ ...base, role: 'target', endpoint: t.tag, ...ts_[i] }, { ...base, role: 'ref1', endpoint: refTag, ...copy(r1, i) }, { ...base, role: 'ref2', endpoint: refTag, ...copy(r2, i) }];
+  });
+  await appendRaw(epochId, records);
+  await addSpend(records);
+  return records;
+}
+
 /** Group raw records into evaluation rows per (model, target). */
 export function rowsFor(records, modelId, targetTag, probesById) {
   const runs = new Map();

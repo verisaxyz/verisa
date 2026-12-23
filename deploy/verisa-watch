@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Verisa health check, every 5 minutes. A service that fails two checks in a row is restarted.
+# The keeper is only watched once it has been activated (an API key is set and the unit is enabled).
+L=/var/log/verisa-watch.log; S=/run/verisa-watch; mkdir -p $S
+log() { echo "$(date -Is) $*" >> $L; }
+check() { # name, unit, 0 = healthy
+  if [ "$3" = 0 ]; then [ -e $S/$1 ] && log "$1 recovered"; rm -f $S/$1; return; fi
+  local n=$(( $(cat $S/$1 2>/dev/null || echo 0) + 1 )); echo $n > $S/$1; log "$1 is not healthy ($n)"
+  [ $n -ge 2 ] && systemctl restart --no-block $2 && log "restarted $2"; }
+code() { curl -s -m 15 -o /dev/null -w '%{http_code}' "$1"; }
+[ "$(code http://127.0.0.1:3620/api/health)" = 200 ]; check web verisa-web $?
+[ "$(code http://127.0.0.1:3621/api/token)" = 200 ]; check studio verisa-studio $?
+if [ -s /opt/verisa/.env ] && systemctl is-enabled -q verisa-keeper; then
+  case "$(systemctl is-active verisa-keeper)" in active|activating) false;; *) true;; esac; [ $? = 1 ]; check keeper verisa-keeper $?
+fi
+exit 0

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { MODELS, PARAMS, DATA } from './config.mjs';
 import { probeSet } from './probes.mjs';
 import { listEndpoints } from './llm.mjs';
-import { runBatch, rowsFor } from './runner.mjs';
+import { runBatch, runShared, rowsFor } from './runner.mjs';
 import { evaluate, similarity } from './stats.mjs';
 import { dataTree, hunterTree } from './merkle.mjs';
 import { P, readJson, writeJson, writeText, readRaw, publish } from './store.mjs';
@@ -138,15 +138,24 @@ export async function scan(hunter, nProbes = PARAMS.scanProbes) {
 export async function houseRun(perTarget = 10) {
   const epoch = await currentEpoch();
   if (!epoch || !accepting(epoch)) return null;
-  const { targets } = await load(epoch.id);
+  const { probes, targets } = await load(epoch.id);
+  const done = new Set((await readRaw(epoch.id)).filter(r => r.role === 'target' && r.hunter === 'house').map(r => `${r.model}|${r.target}|${r.probeId}`));
+  const groups = [...new Set(targets.map(t => t.model))].map(model => ({
+    model, targets: targets.filter(t => t.model === model),
+    queue: order(epoch.assignSeed, `house|${model}`, probes.length).map(i => probes[i]),
+  }));
   let n = 0;
-  for (const t of targets) {
-    if (await budgetLeft(HOUSE_SHARE) <= 0) { log('house share of the daily budget reached; house run paused until tomorrow (UTC)'); break; }
-    const a = await assign(epoch, 'house', perTarget).catch(() => null);
-    if (!a) break;
-    await runBatch({ epochId: epoch.id, modelId: a.target.model, target: a.target, probes: a.probes, hunter: 'house', concurrency: 1 });
-    n++;
-    if (n >= targets.length) break;
+  // one probe per model and round, so a budget stop leaves every model equally covered
+  rounds: for (let k = 0; k < perTarget; k++) {
+    for (const g of groups) {
+      if (!accepting(epoch)) break rounds;
+      if (await budgetLeft(HOUSE_SHARE) <= 0) { log('house share of the daily budget reached; house run paused until tomorrow (UTC)'); break rounds; }
+      let todo = [], probe = null;
+      while (!todo.length && (probe = g.queue.shift())) todo = g.targets.filter(t => !done.has(`${g.model}|${t.tag}|${probe.id}`));
+      if (!todo.length) continue;
+      await runShared({ epochId: epoch.id, modelId: g.model, targets: todo, probe });
+      n += todo.length;
+    }
   }
   await writeStatus();
   return n;
